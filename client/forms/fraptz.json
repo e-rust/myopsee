@@ -1,0 +1,528 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "fraPtz",
+    "caption": "fraPtz",
+    "width": 408,
+    "height": 372,
+    "fill": "transparent",
+    "children": [
+      {
+        "class": "Layout",
+        "name": "layBotoes",
+        "height": 30,
+        "align": "bottom",
+        "margins": [0, 0, 12, 12],
+        "children": [
+          {
+            "class": "Button",
+            "name": "btnAbrir",
+            "text": "PTZ",
+            "checkable": true,
+            "width": 56,
+            "height": 30,
+            "align": "right",
+            "margins": [6, 0, 0, 0],
+            "style": "pv",
+            "font_size": 12,
+            "on_click": "btnAbrir_click"
+          },
+          {
+            "class": "Button",
+            "name": "btnFalar",
+            "text": "Falar",
+            "width": 64,
+            "height": 30,
+            "align": "right",
+            "margins": [6, 0, 0, 0],
+            "visible": false,
+            "style": "pv",
+            "font_size": 12,
+            "hint": "Falar pelo alto-falante da câmera",
+            "on_pointer_down": "btnFalar_down",
+            "on_pointer_up": "btnFalar_up"
+          }
+        ]
+      },
+      {
+        "class": "Layout",
+        "name": "pnlCorpo",
+        "height": 230,
+        "align": "bottom",
+        "margins": [0, 0, 12, 6],
+        "visible": false,
+        "children": [
+          {
+            "class": "FlowLayout",
+            "name": "layPresets",
+            "gap": 2,
+            "line_gap": 2,
+            "h_align": "trailing",
+            "height": 28,
+            "align": "bottom",
+            "margins": [208, 6, 0, 0],
+            "visible": false,
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnPreset1",
+                "text": "1",
+                "width": 44,
+                "height": 26,
+                "visible": false,
+                "style": "pv",
+                "font_size": 11,
+                "tag": 1,
+                "on_click": "btnPreset_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnPreset2",
+                "text": "2",
+                "width": 44,
+                "height": 26,
+                "visible": false,
+                "style": "pv",
+                "font_size": 11,
+                "tag": 2,
+                "on_click": "btnPreset_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnPreset3",
+                "text": "3",
+                "width": 44,
+                "height": 26,
+                "visible": false,
+                "style": "pv",
+                "font_size": 11,
+                "tag": 3,
+                "on_click": "btnPreset_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnPreset4",
+                "text": "4",
+                "width": 44,
+                "height": 26,
+                "visible": false,
+                "style": "pv",
+                "font_size": 11,
+                "tag": 4,
+                "on_click": "btnPreset_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnPreset5",
+                "text": "5",
+                "width": 44,
+                "height": 26,
+                "visible": false,
+                "style": "pv",
+                "font_size": 11,
+                "tag": 5,
+                "on_click": "btnPreset_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnPreset6",
+                "text": "6",
+                "width": 44,
+                "height": 26,
+                "visible": false,
+                "style": "pv",
+                "font_size": 11,
+                "tag": 6,
+                "on_click": "btnPreset_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnPreset7",
+                "text": "7",
+                "width": 44,
+                "height": 26,
+                "visible": false,
+                "style": "pv",
+                "font_size": 11,
+                "tag": 7,
+                "on_click": "btnPreset_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnPreset8",
+                "text": "8",
+                "width": 44,
+                "height": 26,
+                "visible": false,
+                "style": "pv",
+                "font_size": 11,
+                "tag": 8,
+                "on_click": "btnPreset_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnPreset9",
+                "text": "9",
+                "width": 44,
+                "height": 26,
+                "visible": false,
+                "style": "pv",
+                "font_size": 11,
+                "tag": 9,
+                "on_click": "btnPreset_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnPreset10",
+                "text": "10",
+                "width": 44,
+                "height": 26,
+                "visible": false,
+                "style": "pv",
+                "font_size": 11,
+                "tag": 10,
+                "on_click": "btnPreset_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnPreset11",
+                "text": "11",
+                "width": 44,
+                "height": 26,
+                "visible": false,
+                "style": "pv",
+                "font_size": 11,
+                "tag": 11,
+                "on_click": "btnPreset_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnPreset12",
+                "text": "12",
+                "width": 44,
+                "height": 26,
+                "visible": false,
+                "style": "pv",
+                "font_size": 11,
+                "tag": 12,
+                "on_click": "btnPreset_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnEditarPosicoes",
+                "text": "✎",
+                "width": 44,
+                "height": 26,
+                "style": "pv",
+                "text_color": "primary",
+                "font_size": 11,
+                "hint": "Guardar e apagar posições",
+                "on_click": "btnEditarPosicoes_click"
+              }
+            ]
+          },
+          {
+            "class": "Layout",
+            "name": "layVelocidade",
+            "height": 26,
+            "align": "bottom",
+            "margins": [0, 6, 0, 0],
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnPosicoes",
+                "text": "P",
+                "width": 44,
+                "height": 26,
+                "align": "right",
+                "margins": [0, 0, 2, 0],
+                "visible": false,
+                "style": "pv",
+                "font_size": 11,
+                "hint": "Posições guardadas",
+                "on_click": "btnPosicoes_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnRapida",
+                "text": "rápida",
+                "checkable": true,
+                "width": 60,
+                "height": 26,
+                "align": "right",
+                "margins": [0, 0, 2, 0],
+                "style": "pv",
+                "font_size": 11,
+                "tag": 1000,
+                "on_click": "btnVelocidade_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnMedia",
+                "text": "média",
+                "checkable": true,
+                "width": 60,
+                "height": 26,
+                "align": "right",
+                "margins": [0, 0, 2, 0],
+                "style": "pv",
+                "font_size": 11,
+                "tag": 700,
+                "on_click": "btnVelocidade_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnLenta",
+                "text": "lenta",
+                "checkable": true,
+                "width": 60,
+                "height": 26,
+                "align": "right",
+                "margins": [0, 0, 2, 0],
+                "style": "pv",
+                "font_size": 11,
+                "tag": 350,
+                "on_click": "btnVelocidade_click"
+              }
+            ]
+          },
+          {
+            "class": "Layout",
+            "name": "layTeclado",
+            "height": 136,
+            "align": "bottom",
+            "children": [
+              {
+                "class": "Layout",
+                "name": "layZoom",
+                "width": 44,
+                "align": "right",
+                "margins": [8, 0, 0, 0],
+                "children": [
+                  {
+                    "class": "Button",
+                    "name": "btnZoomMais",
+                    "text": "+",
+                    "top": 46,
+                    "width": 44,
+                    "height": 44,
+                    "style": "pv",
+                    "font_size": 22,
+                    "tag": 7,
+                    "on_pointer_down": "btnSeta_down",
+                    "on_pointer_up": "btnSeta_up",
+                    "on_pointer_leave": "btnSeta_up"
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnZoomMenos",
+                    "text": "−",
+                    "top": 92,
+                    "width": 44,
+                    "height": 44,
+                    "style": "pv",
+                    "font_size": 22,
+                    "tag": 8,
+                    "on_pointer_down": "btnSeta_down",
+                    "on_pointer_up": "btnSeta_up",
+                    "on_pointer_leave": "btnSeta_up"
+                  }
+                ]
+              },
+              {
+                "class": "Layout",
+                "name": "layPad",
+                "width": 136,
+                "align": "right",
+                "children": [
+                  {
+                    "class": "Button",
+                    "name": "btnNO",
+                    "icon": "fluent:arrow-up-left",
+                    "icon_size": 22,
+                    "width": 44,
+                    "height": 44,
+                    "style": "pv",
+                    "text_color": "text",
+                    "font_size": 18,
+                    "tag": 1,
+                    "on_pointer_down": "btnSeta_down",
+                    "on_pointer_up": "btnSeta_up",
+                    "on_pointer_leave": "btnSeta_up"
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnN",
+                    "icon": "fluent:arrow-up",
+                    "icon_size": 22,
+                    "left": 46,
+                    "width": 44,
+                    "height": 44,
+                    "style": "pv",
+                    "text_color": "text",
+                    "font_size": 18,
+                    "tag": 2,
+                    "on_pointer_down": "btnSeta_down",
+                    "on_pointer_up": "btnSeta_up",
+                    "on_pointer_leave": "btnSeta_up"
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnNE",
+                    "icon": "fluent:arrow-up-right",
+                    "icon_size": 22,
+                    "left": 92,
+                    "width": 44,
+                    "height": 44,
+                    "style": "pv",
+                    "text_color": "text",
+                    "font_size": 18,
+                    "tag": 3,
+                    "on_pointer_down": "btnSeta_down",
+                    "on_pointer_up": "btnSeta_up",
+                    "on_pointer_leave": "btnSeta_up"
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnO",
+                    "icon": "fluent:arrow-left",
+                    "icon_size": 22,
+                    "top": 46,
+                    "width": 44,
+                    "height": 44,
+                    "style": "pv",
+                    "text_color": "text",
+                    "font_size": 18,
+                    "tag": 4,
+                    "on_pointer_down": "btnSeta_down",
+                    "on_pointer_up": "btnSeta_up",
+                    "on_pointer_leave": "btnSeta_up"
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnL",
+                    "icon": "fluent:arrow-right",
+                    "icon_size": 22,
+                    "left": 92,
+                    "top": 46,
+                    "width": 44,
+                    "height": 44,
+                    "style": "pv",
+                    "text_color": "text",
+                    "font_size": 18,
+                    "tag": 6,
+                    "on_pointer_down": "btnSeta_down",
+                    "on_pointer_up": "btnSeta_up",
+                    "on_pointer_leave": "btnSeta_up"
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnSO",
+                    "icon": "fluent:arrow-down-left",
+                    "icon_size": 22,
+                    "top": 92,
+                    "width": 44,
+                    "height": 44,
+                    "style": "pv",
+                    "text_color": "text",
+                    "font_size": 18,
+                    "tag": 9,
+                    "on_pointer_down": "btnSeta_down",
+                    "on_pointer_up": "btnSeta_up",
+                    "on_pointer_leave": "btnSeta_up"
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnS",
+                    "icon": "fluent:arrow-down",
+                    "icon_size": 22,
+                    "left": 46,
+                    "top": 92,
+                    "width": 44,
+                    "height": 44,
+                    "style": "pv",
+                    "text_color": "text",
+                    "font_size": 18,
+                    "tag": 10,
+                    "on_pointer_down": "btnSeta_down",
+                    "on_pointer_up": "btnSeta_up",
+                    "on_pointer_leave": "btnSeta_up"
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnSE",
+                    "icon": "fluent:arrow-down-right",
+                    "icon_size": 22,
+                    "left": 92,
+                    "top": 92,
+                    "width": 44,
+                    "height": 44,
+                    "style": "pv",
+                    "text_color": "text",
+                    "font_size": 18,
+                    "tag": 11,
+                    "on_pointer_down": "btnSeta_down",
+                    "on_pointer_up": "btnSeta_up",
+                    "on_pointer_leave": "btnSeta_up"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlFalaMsg",
+        "fill": "#000000CC",
+        "radius": 16,
+        "left": 24,
+        "top": 8,
+        "width": 360,
+        "padding": [16, 10],
+        "visible": false,
+        "hit_test": false,
+        "auto_size": true,
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblFalaMsg",
+            "h_align": "center",
+            "wrap": true,
+            "align": "top",
+            "auto_size": true,
+            "font_size": 13
+          }
+        ]
+      },
+      {
+        "class": "Timer",
+        "name": "tmrTeto",
+        "interval": 8000,
+        "enabled": false,
+        "on_timer": "tmrTeto_timer"
+      },
+      {
+        "class": "Timer",
+        "name": "tmrTestar",
+        "enabled": false,
+        "on_timer": "tmrTestar_timer"
+      },
+      {
+        "class": "Timer",
+        "name": "tmrFala",
+        "interval": 160,
+        "enabled": false,
+        "on_timer": "tmrFala_timer"
+      },
+      {
+        "class": "Timer",
+        "name": "tmrFalaMsg",
+        "interval": 6000,
+        "enabled": false,
+        "on_timer": "tmrFalaMsg_timer"
+      }
+    ]
+  }
+}

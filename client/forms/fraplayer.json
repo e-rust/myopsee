@@ -1,0 +1,320 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "fraPlayer",
+    "caption": "fraPlayer",
+    "width": 900,
+    "height": 700,
+    "fill": "sup",
+    "on_resize": "fraPlayer_resize",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlPalco",
+        "fill": "#000000",
+        "radius": 0,
+        "align": "client",
+        "captures_wheel": true,
+        "on_dbl_click": "pnlPalco_dblclick",
+        "on_pointer_down": "pnlPalco_down",
+        "on_pointer_up": "pnlPalco_up",
+        "on_pointer_move": "pnlPalco_move",
+        "on_wheel": "pnlPalco_wheel",
+        "on_gesture": "pnlPalco_gesture",
+        "children": [
+          {
+            "class": "FrameView",
+            "name": "fvVideo",
+            "align": "contents",
+            "hit_test": false
+          },
+          {
+            "class": "Image",
+            "name": "imgPrevia",
+            "align": "contents",
+            "visible": false,
+            "hit_test": false,
+            "fill": "#000000"
+          },
+          {
+            "class": "Panel",
+            "name": "pnlAviso",
+            "fill": "#0000008C",
+            "radius": 16,
+            "width": 120,
+            "height": 38,
+            "align": "center",
+            "padding": [16, 10],
+            "visible": false,
+            "hit_test": false,
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblAviso",
+                "h_align": "center",
+                "wrap": true,
+                "color": "text_muted",
+                "align": "client",
+                "font_size": 13
+              }
+            ]
+          },
+          {
+            "class": "Panel",
+            "name": "pnlTopo",
+            "height": 64,
+            "align": "top",
+            "padding": [4, 12],
+            "style": "barra",
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnVoltar",
+                "icon": "vms-voltar",
+                "icon_size": 24,
+                "width": 40,
+                "height": 40,
+                "align": "left",
+                "margins": [0, 4],
+                "style": "icon",
+                "text_color": "text",
+                "hint": "Voltar",
+                "on_click": "btnVoltar_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnFixar",
+                "icon": "vms-fixar",
+                "icon_size": 24,
+                "width": 40,
+                "height": 40,
+                "align": "right",
+                "margins": [0, 4],
+                "visible": false,
+                "style": "icon",
+                "text_color": "text",
+                "hint": "Sempre à frente (Ctrl+T)",
+                "on_click": "btnFixar_click"
+              },
+              {
+                "class": "Label",
+                "name": "lblHora",
+                "text": "--:--:--",
+                "width": 73,
+                "align": "right",
+                "margins": [0, 0, 8, 0],
+                "auto_size": true,
+                "font_size": 16,
+                "font_weight": "semibold"
+              },
+              {
+                "class": "Label",
+                "name": "lblTitulo",
+                "text": "—",
+                "align": "client",
+                "margins": [4, 0],
+                "font_size": 22
+              }
+            ]
+          },
+          {
+            "class": "Panel",
+            "name": "pnlRodape",
+            "height": 136,
+            "align": "bottom",
+            "style": "barra",
+            "children": [
+              {
+                "class": "Frame",
+                "name": "frRegua",
+                "form": "fraRegua",
+                "height": 64,
+                "align": "top"
+              },
+              {
+                "class": "Layout",
+                "name": "layControles",
+                "height": 40,
+                "align": "top",
+                "margins": [12, 10, 12, 0],
+                "children": [
+                  {
+                    "class": "Button",
+                    "name": "btnTocar",
+                    "text": "Pausar",
+                    "width": 81,
+                    "height": 40,
+                    "align": "left",
+                    "margins": [0, 0, 8, 0],
+                    "auto_size": true,
+                    "style": "outline",
+                    "on_click": "btnTocar_click"
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnVelocidade",
+                    "text": "1x",
+                    "width": 64,
+                    "height": 40,
+                    "align": "left",
+                    "margins": [0, 0, 8, 0],
+                    "style": "outline",
+                    "hint": "Velocidade",
+                    "on_click": "btnVelocidade_click"
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnSom",
+                    "text": "Som",
+                    "width": 74,
+                    "height": 40,
+                    "align": "left",
+                    "margins": [0, 0, 8, 0],
+                    "auto_size": true,
+                    "on_click": "btnSom_click"
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnHistorico",
+                    "text": "Histórico",
+                    "width": 104,
+                    "height": 40,
+                    "align": "left",
+                    "margins": [0, 0, 8, 0],
+                    "auto_size": true,
+                    "style": "tonal",
+                    "on_click": "btnHistorico_click"
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnEventos",
+                    "text": "Eventos",
+                    "width": 88,
+                    "height": 40,
+                    "align": "left",
+                    "margins": [0, 0, 8, 0],
+                    "auto_size": true,
+                    "style": "tonal",
+                    "on_click": "btnEventos_click"
+                  }
+                ]
+              },
+              {
+                "class": "Label",
+                "name": "lblEstado",
+                "color": "text_muted",
+                "height": 18,
+                "align": "top",
+                "margins": [12, 6, 12, 8],
+                "font_size": 11
+              }
+            ]
+          },
+          {
+            "class": "Frame",
+            "name": "frPtz",
+            "form": "fraPtz",
+            "left": 480,
+            "top": 316,
+            "width": 408,
+            "height": 372,
+            "anchors": ["right", "bottom"]
+          },
+          {
+            "class": "Frame",
+            "name": "frPosicoes",
+            "form": "fraPosicoes",
+            "align": "contents",
+            "visible": false
+          },
+          {
+            "class": "Panel",
+            "name": "pnlTiras",
+            "fill": "transparent",
+            "radius": 0,
+            "left": 8,
+            "top": 8,
+            "height": 96,
+            "align": "bottom",
+            "visible": false,
+            "hit_test": false
+          }
+        ]
+      },
+      {
+        "class": "Timer",
+        "name": "tmrOcultar",
+        "interval": 4000,
+        "enabled": false,
+        "on_timer": "tmrOcultar_timer"
+      },
+      {
+        "class": "AudioOutput",
+        "name": "aoSaida"
+      },
+      {
+        "class": "Timer",
+        "name": "tmrTiras",
+        "interval": 16,
+        "enabled": false,
+        "on_timer": "tmrTiras_timer"
+      },
+      {
+        "class": "Popover",
+        "name": "popVelocidade",
+        "placement": "top",
+        "width": 100,
+        "height": 248,
+        "padding": 4,
+        "children": [
+          {
+            "class": "Button",
+            "name": "btnVel1",
+            "text": "1x",
+            "height": 48,
+            "align": "top",
+            "style": "flat",
+            "tag": 1
+          },
+          {
+            "class": "Button",
+            "name": "btnVel2",
+            "text": "2x",
+            "height": 48,
+            "align": "top",
+            "style": "flat",
+            "tag": 2
+          },
+          {
+            "class": "Button",
+            "name": "btnVel4",
+            "text": "4x",
+            "height": 48,
+            "align": "top",
+            "style": "flat",
+            "tag": 4
+          },
+          {
+            "class": "Button",
+            "name": "btnVel8",
+            "text": "8x",
+            "height": 48,
+            "align": "top",
+            "style": "flat",
+            "tag": 8
+          },
+          {
+            "class": "Button",
+            "name": "btnVel16",
+            "text": "16x",
+            "height": 48,
+            "align": "top",
+            "style": "flat",
+            "tag": 16
+          }
+        ]
+      }
+    ]
+  }
+}

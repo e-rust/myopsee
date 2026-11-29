@@ -1,0 +1,114 @@
+{
+  "aylis_project": 1,
+  "name": "Myopsee",
+  "language": "rust",
+  "main_form": "frmPrincipal",
+  "forms": [
+    {
+      "name": "frmPrincipal",
+      "file": "forms/principal.json",
+      "auto_create": true
+    },
+    {
+      "name": "fraInicio",
+      "file": "forms/frainicio.json",
+      "auto_create": false
+    },
+    {
+      "name": "fraServidores",
+      "file": "forms/fraservidores.json",
+      "auto_create": false
+    },
+    {
+      "name": "fraServidor",
+      "file": "forms/fraservidor.json",
+      "auto_create": false
+    },
+    {
+      "name": "fraParametros",
+      "file": "forms/fraparametros.json",
+      "auto_create": false
+    },
+    {
+      "name": "fraCameras",
+      "file": "forms/fracameras.json",
+      "auto_create": false
+    },
+    {
+      "name": "fraCamera",
+      "file": "forms/fracamera.json",
+      "auto_create": false
+    },
+    {
+      "name": "fraDias",
+      "file": "forms/fradias.json",
+      "auto_create": false
+    },
+    {
+      "name": "fraPlayer",
+      "file": "forms/fraplayer.json",
+      "auto_create": false
+    },
+    {
+      "name": "fraRegua",
+      "file": "forms/fraregua.json",
+      "auto_create": false
+    },
+    {
+      "name": "fraPtz",
+      "file": "forms/fraptz.json",
+      "auto_create": false
+    },
+    {
+      "name": "fraPosicoes",
+      "file": "forms/fraposicoes.json",
+      "auto_create": false
+    },
+    {
+      "name": "fraWeb",
+      "file": "forms/fraweb.json",
+      "auto_create": false
+    }
+  ],
+  "theme": "themes/myopsee.json",
+  "colors": {
+    "sup": "#121212",
+    "sup1": "#1A1A1A",
+    "sup2": "#1F1F1F",
+    "sup3": "#282828",
+    "sup4": "#333333",
+    "ok": "#7EE2A8",
+    "alerta": "#F2C14E",
+    "interacao": "#D4A4F5",
+    "barra": "#1212129E",
+    "veu": "#00000099"
+  },
+  "locale": "pt-BR",
+  "publish": {
+    "app_name": "Myopsee",
+    "icon": "icon.png",
+    "android": {
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ]
+    },
+    "identifier": "app.myopsee"
+  },
+  "render": {
+    "windows": "d2d",
+    "linux": "auto",
+    "macos": "auto",
+    "android": "auto",
+    "ios": "cpu"
+  },
+  "text": {
+    "windows": "core",
+    "linux": "core",
+    "macos": "core",
+    "android": "core",
+    "ios": "core",
+    "web": "layout"
+  }
+}

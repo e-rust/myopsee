@@ -1,0 +1,397 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "fraInicio",
+    "caption": "fraInicio",
+    "width": 900,
+    "height": 700,
+    "fill": "sup",
+    "on_resize": "fraInicio_resize",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlTopo",
+        "fill": "sup",
+        "radius": 0,
+        "height": 64,
+        "align": "top",
+        "padding": [4, 12],
+        "children": [
+          {
+            "class": "Button",
+            "name": "btnServidores",
+            "icon": "vms-serv",
+            "icon_size": 24,
+            "width": 40,
+            "height": 40,
+            "align": "right",
+            "margins": [0, 4],
+            "style": "icon",
+            "text_color": "text",
+            "hint": "Servidores",
+            "on_click": "btnServidores_click"
+          },
+          {
+            "class": "Button",
+            "name": "btnAtualizar",
+            "icon": "vms-atualizar",
+            "icon_size": 24,
+            "width": 40,
+            "height": 40,
+            "align": "right",
+            "margins": [0, 4],
+            "style": "icon",
+            "text_color": "text",
+            "hint": "Atualizar",
+            "on_click": "btnAtualizar_click"
+          },
+          {
+            "class": "Button",
+            "name": "btnModo",
+            "icon": "vms-grade",
+            "icon_size": 24,
+            "width": 40,
+            "height": 40,
+            "align": "right",
+            "margins": [0, 4],
+            "style": "icon",
+            "text_color": "text",
+            "hint": "Ver em grade",
+            "on_click": "btnModo_click"
+          },
+          {
+            "class": "Label",
+            "name": "lblTitulo",
+            "text": "VMS",
+            "align": "client",
+            "margins": [12, 0, 4, 0],
+            "font_size": 22
+          }
+        ]
+      },
+      {
+        "class": "DataRepeater",
+        "name": "drLista",
+        "data_source": "dsLista",
+        "item_height": 80,
+        "on_bind": "drLista_bind",
+        "align": "client",
+        "margins": [12, 4, 12, 0],
+        "children": [
+          {
+            "class": "Layout",
+            "name": "linItem",
+            "height": 80,
+            "children": [
+              {
+                "class": "Panel",
+                "name": "pnlSecao",
+                "fill": "transparent",
+                "radius": 8,
+                "align": "client",
+                "padding": [8, 20, 8, 8],
+                "cursor": "pointer",
+                "on_click": "pnlSecao_click",
+                "children": [
+                  {
+                    "class": "Icon",
+                    "name": "icoSecao",
+                    "icon": "vms-serv",
+                    "color": "primary",
+                    "width": 20,
+                    "align": "left",
+                    "margins": [0, 0, 8, 0]
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnSecao",
+                    "icon": "vms-dir",
+                    "icon_size": 22,
+                    "width": 36,
+                    "height": 36,
+                    "align": "right",
+                    "style": "icon",
+                    "text_color": "primary",
+                    "on_click": "btnSecao_click"
+                  },
+                  {
+                    "class": "Label",
+                    "name": "lblConta",
+                    "color": "text_muted",
+                    "width": 2,
+                    "align": "right",
+                    "margins": [8, 0],
+                    "auto_size": true
+                  },
+                  {
+                    "class": "Label",
+                    "name": "lblSecao",
+                    "color": "primary",
+                    "align": "client",
+                    "font_weight": "semibold"
+                  }
+                ]
+              },
+              {
+                "class": "Panel",
+                "name": "crdItem",
+                "height": 72,
+                "align": "top",
+                "margins": [0, 0, 0, 8],
+                "padding": [16, 12],
+                "cursor": "pointer",
+                "style": "card",
+                "on_click": "crdItem_click",
+                "children": [
+                  {
+                    "class": "Layout",
+                    "name": "layPinEstado",
+                    "width": 14,
+                    "align": "left",
+                    "margins": [0, 0, 16, 0],
+                    "children": [
+                      {
+                        "class": "Panel",
+                        "name": "pinEstado",
+                        "fill": "border",
+                        "stroke": "#8B919424",
+                        "stroke_width": 4,
+                        "radius": 5,
+                        "width": 10,
+                        "height": 10,
+                        "align": "center",
+                        "hit_test": false
+                      }
+                    ]
+                  },
+                  {
+                    "class": "Icon",
+                    "name": "icoDir",
+                    "icon": "vms-dir",
+                    "color": "text_muted",
+                    "align": "right",
+                    "margins": [8, 0, 0, 0]
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnLado",
+                    "text": "histórico",
+                    "width": 104,
+                    "height": 40,
+                    "align": "right",
+                    "margins": [16, 0, 0, 0],
+                    "auto_size": true,
+                    "style": "outline",
+                    "on_click": "btnLado_click"
+                  },
+                  {
+                    "class": "Layout",
+                    "name": "layTexto",
+                    "height": 46,
+                    "align": "vert_center",
+                    "children": [
+                      {
+                        "class": "Label",
+                        "name": "lblNome",
+                        "text": "nome",
+                        "height": 24,
+                        "align": "top",
+                        "font_size": 16,
+                        "font_weight": "semibold"
+                      },
+                      {
+                        "class": "Label",
+                        "name": "lblSub",
+                        "color": "text_muted",
+                        "align": "top",
+                        "margins": [0, 2, 0, 0]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "class": "Label",
+                "name": "lblVazio",
+                "h_align": "center",
+                "wrap": true,
+                "color": "text_muted",
+                "align": "client"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "DataRepeater",
+        "name": "drGrade",
+        "data_source": "dsGrade",
+        "item_height": 200,
+        "columns": 2,
+        "on_bind": "drGrade_bind",
+        "align": "client",
+        "margins": [12, 4, 12, 0],
+        "visible": false,
+        "children": [
+          {
+            "class": "Layout",
+            "name": "linGrade",
+            "width": 200,
+            "height": 200,
+            "children": [
+              {
+                "class": "Panel",
+                "name": "crdGrade",
+                "align": "client",
+                "margins": 6,
+                "clip_children": true,
+                "cursor": "pointer",
+                "style": "card",
+                "on_click": "crdGrade_click",
+                "children": [
+                  {
+                    "class": "Layout",
+                    "name": "layRodapeG",
+                    "height": 44,
+                    "align": "bottom",
+                    "padding": [12, 0],
+                    "children": [
+                      {
+                        "class": "Layout",
+                        "name": "layPinG",
+                        "width": 14,
+                        "align": "left",
+                        "margins": [0, 0, 10, 0],
+                        "children": [
+                          {
+                            "class": "Panel",
+                            "name": "pinG",
+                            "fill": "border",
+                            "stroke": "#8B919424",
+                            "stroke_width": 4,
+                            "radius": 5,
+                            "width": 10,
+                            "height": 10,
+                            "align": "center",
+                            "hit_test": false
+                          }
+                        ]
+                      },
+                      {
+                        "class": "Label",
+                        "name": "lblNomeG",
+                        "text": "nome",
+                        "align": "client",
+                        "font_weight": "semibold"
+                      }
+                    ]
+                  },
+                  {
+                    "class": "Image",
+                    "name": "imgGrade",
+                    "fit": "cover",
+                    "align": "client",
+                    "hit_test": false,
+                    "fill": "#000000"
+                  },
+                  {
+                    "class": "Label",
+                    "name": "lblSemPrevia",
+                    "text": "sem prévia",
+                    "h_align": "center",
+                    "color": "text_muted",
+                    "align": "client",
+                    "visible": false,
+                    "fill": "#000000"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "ClientDataSet",
+        "name": "cdsLista",
+        "children": [
+          {
+            "class": "Field",
+            "name": "fldListaTipo",
+            "field_name": "tipo"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaEscopo",
+            "field_name": "escopo"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaTitulo",
+            "field_name": "titulo"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaSub",
+            "field_name": "sub"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaConta",
+            "field_name": "conta"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaViva",
+            "field_name": "viva",
+            "type": "boolean"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaSabe",
+            "field_name": "sabe",
+            "type": "boolean"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaServidor",
+            "field_name": "servidor",
+            "type": "boolean"
+          }
+        ]
+      },
+      {
+        "class": "DataSource",
+        "name": "dsLista",
+        "data_set": "cdsLista"
+      },
+      {
+        "class": "ClientDataSet",
+        "name": "cdsGrade",
+        "children": [
+          {
+            "class": "Field",
+            "name": "fldGradeEscopo",
+            "field_name": "escopo"
+          },
+          {
+            "class": "Field",
+            "name": "fldGradeTitulo",
+            "field_name": "titulo"
+          }
+        ]
+      },
+      {
+        "class": "DataSource",
+        "name": "dsGrade",
+        "data_set": "cdsGrade"
+      },
+      {
+        "class": "Timer",
+        "name": "tmPrevias",
+        "enabled": false,
+        "on_timer": "tmPrevias_timer"
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+[package]
+name = "myopsee"
+description = "O núcleo do Myopsee: cadastro de câmeras e servidores, o ao vivo do app e o roteador que encaminha ao vmsserver. A tela (Aylis) fica em client/rust; o Android usa o mesmo núcleo."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "myopsee"
+path = "src/lib.rs"
+
+[dependencies]
+vms-core = { path = "../../shared" }
+serde.workspace = true
+serde_json.workspace = true
+base64.workspace = true
+# Só o WinHTTP e a pasta Documentos: o resto do crate (o roteador do app, o
+# cadastro, o ao vivo) também compila para Android.
+[target.'cfg(windows)'.dependencies]
+windows-core = "0.61"
+windows = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Networking_WinHttp",
+  "Win32_System_Com",
+  "Win32_UI_Shell",
+] }
+
+# Fora do Windows (Android, Linux), o encaminhamento ao vmsserver vai pelo ureq
+# (http e https, com rustls), no lugar do WinHTTP.
+[target.'cfg(not(windows))'.dependencies]
+ureq = "2"

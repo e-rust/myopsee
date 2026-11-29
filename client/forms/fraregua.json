@@ -1,0 +1,30 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "fraRegua",
+    "caption": "fraRegua",
+    "width": 900,
+    "height": 64,
+    "fill": "transparent",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlRegua",
+        "fill": "transparent",
+        "radius": 0,
+        "align": "client",
+        "margins": [8, 6],
+        "captures_wheel": true,
+        "captures_gesture": true,
+        "cursor": "pointer",
+        "on_dbl_click": "pnlRegua_dblclick",
+        "on_pointer_down": "pnlRegua_down",
+        "on_pointer_up": "pnlRegua_up",
+        "on_pointer_move": "pnlRegua_move",
+        "on_wheel": "pnlRegua_wheel",
+        "on_gesture": "pnlRegua_gesture"
+      }
+    ]
+  }
+}

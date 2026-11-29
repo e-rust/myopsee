@@ -1,0 +1,13 @@
+/target/
+**/*.rs.bk
+# runtime de desenvolvimento (DLLs do FFmpeg, banco, gravações)
+/server/exe/
+/client/exe/
+# pacotes gerados pelo build-dist.bat
+/dist/
+# o que a IDE do Aylis publica (APK, executáveis)
+/client/dist/
+# configuracao do servidor (tem as senhas das cameras); vai no pacote, nao no git
+/server/runtime/vmsserver.json
+# configuracao local do Claude Code
+/client/.claude/

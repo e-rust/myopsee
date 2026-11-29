@@ -1,0 +1,166 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "fraServidores",
+    "caption": "fraServidores",
+    "width": 900,
+    "height": 700,
+    "fill": "sup",
+    "on_resize": "fraServidores_resize",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlTopo",
+        "fill": "sup",
+        "radius": 0,
+        "height": 64,
+        "align": "top",
+        "padding": [4, 12],
+        "children": [
+          {
+            "class": "Button",
+            "name": "btnVoltar",
+            "icon": "vms-voltar",
+            "icon_size": 24,
+            "width": 40,
+            "height": 40,
+            "align": "left",
+            "margins": [0, 4],
+            "style": "icon",
+            "text_color": "text",
+            "hint": "Voltar",
+            "on_click": "btnVoltar_click"
+          },
+          {
+            "class": "Label",
+            "name": "lblTitulo",
+            "text": "Servidores",
+            "align": "client",
+            "margins": [4, 0],
+            "font_size": 22
+          }
+        ]
+      },
+      {
+        "class": "Label",
+        "name": "lblVazio",
+        "text": "nenhum servidor cadastrado",
+        "h_align": "center",
+        "color": "text_muted",
+        "height": 84,
+        "align": "top",
+        "visible": false
+      },
+      {
+        "class": "DataRepeater",
+        "name": "drLista",
+        "data_source": "dsLista",
+        "item_height": 80,
+        "on_bind": "drLista_bind",
+        "align": "client",
+        "margins": [12, 4, 12, 0],
+        "children": [
+          {
+            "class": "Layout",
+            "name": "linItem",
+            "height": 80,
+            "children": [
+              {
+                "class": "Panel",
+                "name": "crdItem",
+                "height": 72,
+                "align": "top",
+                "margins": [0, 0, 0, 8],
+                "padding": [16, 12],
+                "cursor": "pointer",
+                "style": "card",
+                "on_click": "crdItem_click",
+                "children": [
+                  {
+                    "class": "Icon",
+                    "name": "icoDir",
+                    "icon": "vms-dir",
+                    "color": "text_muted",
+                    "align": "right",
+                    "margins": [8, 0, 0, 0]
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnLado",
+                    "text": "editar",
+                    "width": 81,
+                    "height": 40,
+                    "align": "right",
+                    "margins": [16, 0, 0, 0],
+                    "auto_size": true,
+                    "style": "outline",
+                    "on_click": "btnLado_click"
+                  },
+                  {
+                    "class": "Layout",
+                    "name": "layTexto",
+                    "height": 46,
+                    "align": "vert_center",
+                    "children": [
+                      {
+                        "class": "Label",
+                        "name": "lblNome",
+                        "text": "nome",
+                        "height": 24,
+                        "align": "top",
+                        "font_size": 16,
+                        "font_weight": "semibold"
+                      },
+                      {
+                        "class": "Label",
+                        "name": "lblSub",
+                        "color": "text_muted",
+                        "align": "top",
+                        "margins": [0, 2, 0, 0]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "Button",
+        "name": "btnNovo",
+        "text": "servidor",
+        "icon": "vms-mais",
+        "left": 752,
+        "top": 628,
+        "width": 132,
+        "height": 56,
+        "anchors": ["right", "bottom"],
+        "style": "fab_extended",
+        "on_click": "btnNovo_click"
+      },
+      {
+        "class": "ClientDataSet",
+        "name": "cdsLista",
+        "children": [
+          {
+            "class": "Field",
+            "name": "fldListaNome",
+            "field_name": "nome"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaSub",
+            "field_name": "sub"
+          }
+        ]
+      },
+      {
+        "class": "DataSource",
+        "name": "dsLista",
+        "data_set": "cdsLista"
+      }
+    ]
+  }
+}

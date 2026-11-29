@@ -1,0 +1,192 @@
+{
+  "name": "Myopsee Dark",
+  "base": "Material 3 Dark",
+  "family": "Myopsee",
+  "dark": true,
+  "colors": {
+    "background": "#121212",
+    "surface": "#1F1F1F",
+    "surface_2": "#282828",
+    "surface_container": "#1F1F1F",
+    "surface_container_high": "#282828",
+    "surface_container_highest": "#333333",
+    "text": "#E6E6E6",
+    "text_muted": "#C2C7C9",
+    "border": "#8B9194",
+    "outline_variant": "#3F4447",
+    "track": "#333333",
+    "primary": "#8ED0F0",
+    "primary_hover": "#9DD6F2",
+    "primary_pressed": "#83C3E2",
+    "on_primary": "#00344A",
+    "primary_container": "#00506B",
+    "on_primary_container": "#C2E9FF",
+    "secondary_container": "#334B53",
+    "on_secondary_container": "#CFE7EF",
+    "focus_ring": "#8ED0F0",
+    "selection": "#8ED0F055",
+    "primary_soft": "#8ED0F029",
+    "hover_overlay": "#E6E6E614",
+    "danger": "#FFB4AB",
+    "danger_hover": "#FFC2BA",
+    "danger_pressed": "#F5A79D",
+    "on_danger": "#690005",
+    "success": "#7EE2A8",
+    "warning": "#F2C14E",
+    "accent": "#D4A4F5"
+  },
+  "fonts": {
+    "default": {
+      "family": "Segoe UI",
+      "size": 14
+    }
+  },
+  "styles": {
+    "Button.outline": {
+      "fill": "transparent",
+      "text": "primary",
+      "border": [
+        "outline_variant",
+        1
+      ],
+      "radius": 20,
+      "padding": [
+        16,
+        9
+      ],
+      "hover": {
+        "fill": "primary/8"
+      },
+      "pressed": {
+        "fill": "primary/12"
+      }
+    },
+    "Button.risco": {
+      "fill": "transparent",
+      "text": "danger",
+      "border": [
+        "outline_variant",
+        1
+      ],
+      "radius": 20,
+      "padding": [
+        16,
+        9
+      ],
+      "hover": {
+        "fill": "danger/8"
+      },
+      "pressed": {
+        "fill": "danger/12"
+      }
+    },
+    "Button.tonal": {
+      "fill": "secondary_container",
+      "text": "on_secondary_container",
+      "border": [
+        "transparent",
+        0
+      ],
+      "radius": 20,
+      "padding": [
+        16,
+        9
+      ],
+      "hover": {
+        "fill": "secondary_container"
+      }
+    },
+    "Button.pv": {
+      "fill": "#1212129E",
+      "text": "text",
+      "border": [
+        "transparent",
+        0
+      ],
+      "radius": 8,
+      "padding": [
+        4,
+        4
+      ],
+      "hover": {
+        "fill": "#2A2A2AB8"
+      },
+      "pressed": {
+        "fill": "primary",
+        "text": "on_primary"
+      },
+      "checked": {
+        "fill": "primary",
+        "text": "on_primary"
+      }
+    },
+    "Button.fab_extended": {
+      "fill": "primary_container",
+      "text": "on_primary_container",
+      "border": [
+        "transparent",
+        0
+      ],
+      "radius": 16,
+      "shadow": "md",
+      "padding": [
+        20,
+        0
+      ]
+    },
+    "Panel.card": {
+      "fill": "surface_container",
+      "border": [
+        "transparent",
+        0
+      ],
+      "radius": 12,
+      "shadow": "none",
+      "padding": [
+        16,
+        12
+      ],
+      "hover": {
+        "fill": "#2A2A2A"
+      }
+    },
+    "Panel.barra": {
+      "fill": "#1212129E",
+      "border": [
+        "transparent",
+        0
+      ],
+      "radius": 0,
+      "shadow": "none"
+    },
+    "Panel.caixa": {
+      "fill": "surface_2",
+      "border": [
+        "transparent",
+        0
+      ],
+      "radius": 16,
+      "shadow": "lg",
+      "padding": 16
+    },
+    "Panel.linha": {
+      "fill": "surface_container",
+      "border": [
+        "transparent",
+        0
+      ],
+      "radius": 8,
+      "shadow": "none"
+    },
+    "Panel.rota": {
+      "fill": "surface_container",
+      "border": [
+        "transparent",
+        0
+      ],
+      "radius": 12,
+      "shadow": "none",
+      "padding": 12
+    }
+  }
+}

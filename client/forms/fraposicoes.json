@@ -1,0 +1,154 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "fraPosicoes",
+    "caption": "fraPosicoes",
+    "width": 900,
+    "height": 700,
+    "fill": "veu",
+    "on_click": "fraPosicoes_click",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlCaixa",
+        "width": 340,
+        "align": "center",
+        "auto_size": true,
+        "style": "caixa",
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblTitulo",
+            "text": "Posições guardadas",
+            "height": 22,
+            "align": "top",
+            "margins": [0, 0, 0, 4],
+            "auto_size": true,
+            "font_size": 16,
+            "font_weight": "semibold"
+          },
+          {
+            "class": "Label",
+            "name": "lblAjuda",
+            "wrap": true,
+            "color": "text_muted",
+            "height": 0,
+            "align": "top",
+            "margins": [0, 0, 0, 12],
+            "auto_size": true,
+            "font_size": 12
+          },
+          {
+            "class": "DataRepeater",
+            "name": "drLista",
+            "data_source": "dsLista",
+            "item_height": 56,
+            "on_bind": "drLista_bind",
+            "height": 232,
+            "align": "top",
+            "children": [
+              {
+                "class": "Panel",
+                "name": "pnlLinha",
+                "height": 48,
+                "margins": [0, 0, 0, 8],
+                "padding": [12, 8, 8, 8],
+                "style": "linha",
+                "children": [
+                  {
+                    "class": "Button",
+                    "name": "btnApagar",
+                    "text": "apagar",
+                    "width": 81,
+                    "align": "right",
+                    "margins": [8, 0, 0, 0],
+                    "auto_size": true,
+                    "style": "risco",
+                    "on_click": "btnApagar_click"
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnGuardar",
+                    "text": "guardar aqui",
+                    "width": 127,
+                    "align": "right",
+                    "margins": [8, 0, 0, 0],
+                    "auto_size": true,
+                    "style": "tonal",
+                    "on_click": "btnGuardar_click"
+                  },
+                  {
+                    "class": "Label",
+                    "name": "lblNome",
+                    "align": "client"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "class": "Layout",
+            "name": "layAcoes",
+            "height": 40,
+            "align": "top",
+            "margins": [0, 16, 0, 0],
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnFechar",
+                "text": "Fechar",
+                "width": 97,
+                "height": 40,
+                "align": "right",
+                "margins": [8, 0, 0, 0],
+                "auto_size": true,
+                "on_click": "btnFechar_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnNova",
+                "text": "Guardar posição atual",
+                "height": 40,
+                "align": "right",
+                "margins": [8, 0, 0, 0],
+                "visible": false,
+                "auto_size": true,
+                "style": "outline",
+                "on_click": "btnNova_click"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "Timer",
+        "name": "tmrDesarmar",
+        "interval": 4000,
+        "enabled": false,
+        "on_timer": "tmrDesarmar_timer"
+      },
+      {
+        "class": "ClientDataSet",
+        "name": "cdsLista",
+        "children": [
+          {
+            "class": "Field",
+            "name": "fldListaValor",
+            "field_name": "valor"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaNome",
+            "field_name": "nome"
+          }
+        ]
+      },
+      {
+        "class": "DataSource",
+        "name": "dsLista",
+        "data_set": "cdsLista"
+      }
+    ]
+  }
+}

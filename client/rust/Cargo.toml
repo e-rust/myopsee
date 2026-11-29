@@ -1,0 +1,73 @@
+# Workspace próprio: sem isto o Cargo acha o do Myopsee (dois níveis acima) e
+# o Aylis, pelo link .aylis/sdk, herdaria os campos de lá em vez dos dele.
+[workspace]
+
+[package]
+name = "myopsee_app"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+# lib: o aplicativo (forms, handlers, entradas do Android e da web).
+# bin: o executável do desktop (e do iOS).
+[lib]
+name = "myopsee_app"
+path = "src/lib.rs"
+
+[[bin]]
+name = "myopsee-app"
+path = "src/main.rs"
+
+# O aylis fica nesta pasta (a da instalação da IDE). As features (dados, mídia...) são
+# as que os forms usam; a IDE atualiza a lista a cada "Gerar código".
+[dependencies]
+aylis = { path = "../.aylis/sdk/crates/aylis", default-features = false, features = ["data", "dbcontrols", "media", "webview"] }
+# O núcleo (cadastro, servidores, ao vivo, o roteador) e o formato .vms com o
+# decodificador de vídeo.
+myopsee = { path = "../core" }
+vms-core = { path = "../../shared", features = ["ffmpeg"] }
+serde_json = "1"
+
+[features]
+# Ligada pela IDE ao executar: o canal cifrado com a IDE (inspetor, hot reload,
+# rastro). Fica fora do app publicado.
+dev = ["aylis/dev"]
+
+# Embute forms, temas e assets no executável (e o ícone no .exe do Windows).
+[build-dependencies]
+aylis-build = { path = "../.aylis/sdk/crates/aylis-build" }
+
+# O Aylis e as outras dependências otimizados mesmo no modo de depuração: a rolagem e as
+# animações acompanham o monitor. O código do app continua depurável.
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+# aylis:render: o renderizador de cada plataforma (Projeto → Opções; a IDE reescreve este bloco)
+# Windows: Direct2D
+[target.'cfg(windows)'.dependencies]
+aylis = { path = "../.aylis/sdk/crates/aylis", default-features = false, features = ["d2d"] }
+
+# Linux: Automático (Skia GPU, senão CPU)
+[target.'cfg(target_os = "linux")'.dependencies]
+aylis = { path = "../.aylis/sdk/crates/aylis", default-features = false, features = ["skia-gpu", "skia-cpu"] }
+
+# macOS: Automático (Skia GPU, senão CPU)
+[target.'cfg(target_os = "macos")'.dependencies]
+aylis = { path = "../.aylis/sdk/crates/aylis", default-features = false, features = ["skia-gpu", "skia-cpu"] }
+
+# Android: Automático (Skia GPU, senão CPU)
+[target.'cfg(target_os = "android")'.dependencies]
+aylis = { path = "../.aylis/sdk/crates/aylis", default-features = false, features = ["skia-gpu", "skia-cpu"] }
+
+# iOS: Skia CPU
+[target.'cfg(target_os = "ios")'.dependencies]
+aylis = { path = "../.aylis/sdk/crates/aylis", default-features = false, features = ["skia-cpu"] }
+
+# aylis:render-end
+
+# O vídeo no Android: o MediaCodec do aparelho (com o decodificador de software do
+# sistema quando o de hardware falha) e o ImageReader para ler os quadros. Escrito
+# como `all(...)` para não repetir a tabela do Android que a IDE reescreve acima.
+[target.'cfg(all(target_os = "android"))'.dependencies]
+ndk = { version = "0.9", default-features = false, features = ["media", "api-level-26"] }

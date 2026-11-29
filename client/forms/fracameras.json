@@ -1,0 +1,252 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "fraCameras",
+    "caption": "fraCameras",
+    "width": 900,
+    "height": 700,
+    "fill": "sup",
+    "on_resize": "fraCameras_resize",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlTopo",
+        "fill": "sup",
+        "radius": 0,
+        "height": 64,
+        "align": "top",
+        "padding": [4, 12],
+        "children": [
+          {
+            "class": "Button",
+            "name": "btnVoltar",
+            "icon": "vms-voltar",
+            "icon_size": 24,
+            "width": 40,
+            "height": 40,
+            "align": "left",
+            "margins": [0, 4],
+            "style": "icon",
+            "text_color": "text",
+            "hint": "Voltar",
+            "on_click": "btnVoltar_click"
+          },
+          {
+            "class": "Button",
+            "name": "btnMenu",
+            "icon": "vms-menu",
+            "icon_size": 24,
+            "width": 40,
+            "height": 40,
+            "align": "right",
+            "margins": [0, 4],
+            "style": "icon",
+            "text_color": "text",
+            "hint": "Mais",
+            "on_click": "btnMenu_click"
+          },
+          {
+            "class": "Label",
+            "name": "lblTitulo",
+            "text": "Câmeras",
+            "align": "client",
+            "margins": [4, 0],
+            "font_size": 22
+          }
+        ]
+      },
+      {
+        "class": "DataRepeater",
+        "name": "drLista",
+        "data_source": "dsLista",
+        "item_height": 80,
+        "on_bind": "drLista_bind",
+        "align": "client",
+        "margins": [12, 4, 12, 0],
+        "children": [
+          {
+            "class": "Layout",
+            "name": "linItem",
+            "height": 80,
+            "children": [
+              {
+                "class": "Panel",
+                "name": "crdItem",
+                "height": 72,
+                "align": "top",
+                "margins": [0, 0, 0, 8],
+                "padding": [16, 12],
+                "cursor": "pointer",
+                "style": "card",
+                "on_click": "crdItem_click",
+                "children": [
+                  {
+                    "class": "Layout",
+                    "name": "layPinEstado",
+                    "width": 14,
+                    "align": "left",
+                    "margins": [0, 0, 16, 0],
+                    "children": [
+                      {
+                        "class": "Panel",
+                        "name": "pinEstado",
+                        "fill": "border",
+                        "stroke": "#8B919424",
+                        "stroke_width": 4,
+                        "radius": 5,
+                        "width": 10,
+                        "height": 10,
+                        "align": "center",
+                        "hit_test": false
+                      }
+                    ]
+                  },
+                  {
+                    "class": "Icon",
+                    "name": "icoDir",
+                    "icon": "vms-dir",
+                    "color": "text_muted",
+                    "align": "right",
+                    "margins": [8, 0, 0, 0]
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnLado",
+                    "text": "histórico",
+                    "width": 104,
+                    "height": 40,
+                    "align": "right",
+                    "margins": [16, 0, 0, 0],
+                    "auto_size": true,
+                    "style": "outline",
+                    "on_click": "btnLado_click"
+                  },
+                  {
+                    "class": "Layout",
+                    "name": "layTexto",
+                    "height": 46,
+                    "align": "vert_center",
+                    "children": [
+                      {
+                        "class": "Label",
+                        "name": "lblNome",
+                        "text": "nome",
+                        "height": 24,
+                        "align": "top",
+                        "font_size": 16,
+                        "font_weight": "semibold"
+                      },
+                      {
+                        "class": "Label",
+                        "name": "lblSub",
+                        "color": "text_muted",
+                        "align": "top",
+                        "margins": [0, 2, 0, 0]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "class": "Label",
+                "name": "lblVazio",
+                "h_align": "center",
+                "wrap": true,
+                "color": "text_muted",
+                "align": "client"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlMenu",
+        "fill": "sup3",
+        "radius": 4,
+        "left": 648,
+        "top": 56,
+        "width": 240,
+        "height": 148,
+        "anchors": ["top", "right"],
+        "padding": [0, 8],
+        "visible": false,
+        "shadow": "0 4 12 #00000080",
+        "children": [
+          {
+            "class": "Button",
+            "name": "btnParametros",
+            "text": "Parâmetros",
+            "icon": "vms-param",
+            "height": 44,
+            "align": "top",
+            "style": "text",
+            "text_color": "text",
+            "on_click": "btnParametros_click"
+          },
+          {
+            "class": "Button",
+            "name": "btnDeteccao",
+            "text": "Detecção de movimento",
+            "icon": "vms-mov",
+            "height": 44,
+            "align": "top",
+            "style": "text",
+            "text_color": "text",
+            "on_click": "btnDeteccao_click"
+          },
+          {
+            "class": "Button",
+            "name": "btnCamerasServidor",
+            "text": "Câmeras do servidor",
+            "icon": "vms-param",
+            "height": 44,
+            "align": "top",
+            "style": "text",
+            "text_color": "text",
+            "on_click": "btnCamerasServidor_click"
+          }
+        ]
+      },
+      {
+        "class": "ClientDataSet",
+        "name": "cdsLista",
+        "children": [
+          {
+            "class": "Field",
+            "name": "fldListaTitulo",
+            "field_name": "titulo"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaSub",
+            "field_name": "sub"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaViva",
+            "field_name": "viva",
+            "type": "boolean"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaSabe",
+            "field_name": "sabe",
+            "type": "boolean"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaTipo",
+            "field_name": "tipo"
+          }
+        ]
+      },
+      {
+        "class": "DataSource",
+        "name": "dsLista",
+        "data_set": "cdsLista"
+      }
+    ]
+  }
+}

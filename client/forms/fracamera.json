@@ -1,0 +1,223 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "fraCamera",
+    "caption": "fraCamera",
+    "width": 900,
+    "height": 700,
+    "fill": "sup",
+    "on_resize": "fraCamera_resize",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlTopo",
+        "fill": "sup",
+        "radius": 0,
+        "height": 64,
+        "align": "top",
+        "padding": [4, 12],
+        "children": [
+          {
+            "class": "Button",
+            "name": "btnVoltar",
+            "icon": "vms-voltar",
+            "icon_size": 24,
+            "width": 40,
+            "height": 40,
+            "align": "left",
+            "margins": [0, 4],
+            "style": "icon",
+            "text_color": "text",
+            "hint": "Voltar",
+            "on_click": "btnVoltar_click"
+          },
+          {
+            "class": "Label",
+            "name": "lblTitulo",
+            "text": "Câmera",
+            "align": "client",
+            "margins": [4, 0],
+            "font_size": 22
+          }
+        ]
+      },
+      {
+        "class": "ScrollBox",
+        "name": "sbForm",
+        "align": "client",
+        "padding": [12, 4, 12, 88],
+        "children": [
+          {
+            "class": "Edit",
+            "name": "edtNome",
+            "label": "Nome",
+            "height": 56,
+            "align": "top",
+            "margins": [0, 0, 0, 20],
+            "style": "filled",
+            "font_size": 16
+          },
+          {
+            "class": "Label",
+            "name": "lblNomeAjuda",
+            "text": "frente, garagem, quintal",
+            "wrap": true,
+            "color": "text_muted",
+            "height": 17,
+            "align": "top",
+            "margins": [16, -16, 0, 12],
+            "auto_size": true,
+            "font_size": 12
+          },
+          {
+            "class": "Edit",
+            "name": "edtUrl",
+            "label": "URL",
+            "height": 56,
+            "align": "top",
+            "margins": [0, 0, 0, 20],
+            "style": "filled",
+            "font_size": 16
+          },
+          {
+            "class": "Label",
+            "name": "lblUrlAjuda",
+            "text": "rtsp://192.168.0.10:554/onvif1  ou  dvrip://ip:34567/main",
+            "wrap": true,
+            "color": "text_muted",
+            "height": 17,
+            "align": "top",
+            "margins": [16, -16, 0, 12],
+            "auto_size": true,
+            "font_size": 12
+          },
+          {
+            "class": "Edit",
+            "name": "edtUsuario",
+            "label": "Usuário",
+            "height": 56,
+            "align": "top",
+            "margins": [0, 0, 0, 20],
+            "style": "filled",
+            "font_size": 16
+          },
+          {
+            "class": "Edit",
+            "name": "edtSenha",
+            "password": true,
+            "label": "Senha",
+            "height": 56,
+            "align": "top",
+            "margins": [0, 0, 0, 20],
+            "style": "filled",
+            "font_size": 16
+          },
+          {
+            "class": "Label",
+            "name": "lblSenhaAjuda",
+            "text": "deixe vazio se a câmera não pede",
+            "wrap": true,
+            "color": "text_muted",
+            "height": 17,
+            "align": "top",
+            "margins": [16, -16, 0, 12],
+            "auto_size": true,
+            "font_size": 12
+          },
+          {
+            "class": "Edit",
+            "name": "edtPtz",
+            "label": "PTZ por ONVIF",
+            "height": 56,
+            "align": "top",
+            "margins": [0, 0, 0, 20],
+            "style": "filled",
+            "font_size": 16
+          },
+          {
+            "class": "Layout",
+            "name": "layPtz",
+            "height": 40,
+            "align": "top",
+            "margins": [0, -8, 0, 0],
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnProcurar",
+                "text": "Procurar",
+                "height": 40,
+                "align": "left",
+                "margins": [0, 0, 8, 0],
+                "auto_size": true,
+                "style": "outline",
+                "on_click": "btnProcurar_click"
+              }
+            ]
+          },
+          {
+            "class": "Label",
+            "name": "lblPtzAjuda",
+            "text": "192.168.0.10:5000  —  onde a câmera atende ONVIF. Deixe vazio se ela não se move, ou se a PTZ dela vai pela própria conexão de vídeo (dvrip). Procurar testa as portas comuns e preenche sozinho.",
+            "wrap": true,
+            "color": "text_muted",
+            "height": 33,
+            "align": "top",
+            "margins": [16, 8, 0, 12],
+            "auto_size": true,
+            "font_size": 12
+          },
+          {
+            "class": "Switch",
+            "name": "swAtiva",
+            "text": "habilitada",
+            "checked": true,
+            "height": 40,
+            "align": "top",
+            "margins": [0, 8, 0, 16],
+            "font_size": 16
+          },
+          {
+            "class": "Label",
+            "name": "lblErro",
+            "wrap": true,
+            "color": "danger",
+            "height": 0,
+            "align": "top",
+            "auto_size": true
+          },
+          {
+            "class": "Layout",
+            "name": "layAcoes",
+            "height": 40,
+            "align": "top",
+            "margins": [0, 24, 0, 0],
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnSalvar",
+                "text": "Salvar",
+                "height": 40,
+                "align": "left",
+                "margins": [0, 0, 8, 0],
+                "auto_size": true,
+                "on_click": "btnSalvar_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnExcluir",
+                "text": "Excluir",
+                "height": 40,
+                "align": "left",
+                "margins": [0, 0, 8, 0],
+                "auto_size": true,
+                "style": "risco",
+                "on_click": "btnExcluir_click"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

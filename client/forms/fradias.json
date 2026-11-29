@@ -1,0 +1,159 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "fraDias",
+    "caption": "fraDias",
+    "width": 900,
+    "height": 700,
+    "fill": "sup",
+    "on_resize": "fraDias_resize",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlTopo",
+        "fill": "sup",
+        "radius": 0,
+        "height": 64,
+        "align": "top",
+        "padding": [4, 12],
+        "children": [
+          {
+            "class": "Button",
+            "name": "btnVoltar",
+            "icon": "vms-voltar",
+            "icon_size": 24,
+            "width": 40,
+            "height": 40,
+            "align": "left",
+            "margins": [0, 4],
+            "style": "icon",
+            "text_color": "text",
+            "hint": "Voltar",
+            "on_click": "btnVoltar_click"
+          },
+          {
+            "class": "Label",
+            "name": "lblConta",
+            "color": "text_muted",
+            "width": 2,
+            "align": "right",
+            "margins": [0, 0, 8, 0],
+            "auto_size": true,
+            "font_size": 12,
+            "font_weight": "semibold"
+          },
+          {
+            "class": "Label",
+            "name": "lblTitulo",
+            "text": "Gravações",
+            "align": "client",
+            "margins": [4, 0],
+            "font_size": 22
+          }
+        ]
+      },
+      {
+        "class": "DataRepeater",
+        "name": "drLista",
+        "data_source": "dsLista",
+        "item_height": 96,
+        "on_bind": "drLista_bind",
+        "align": "client",
+        "margins": [12, 4, 12, 0],
+        "children": [
+          {
+            "class": "Layout",
+            "name": "linItem",
+            "height": 96,
+            "children": [
+              {
+                "class": "Panel",
+                "name": "crdItem",
+                "height": 88,
+                "align": "top",
+                "margins": [0, 0, 0, 8],
+                "padding": [16, 12],
+                "cursor": "pointer",
+                "style": "card",
+                "on_click": "crdItem_click",
+                "children": [
+                  {
+                    "class": "Label",
+                    "name": "lblRotulo",
+                    "text": "dia",
+                    "height": 24,
+                    "align": "top",
+                    "font_size": 16,
+                    "font_weight": "semibold"
+                  },
+                  {
+                    "class": "Label",
+                    "name": "lblSub",
+                    "color": "text_muted",
+                    "align": "top",
+                    "margins": [0, 2, 0, 0]
+                  },
+                  {
+                    "class": "ProgressBar",
+                    "name": "pbCobertura",
+                    "height": 4,
+                    "align": "top",
+                    "margins": [0, 8, 0, 0],
+                    "hit_test": false,
+                    "style": "thin"
+                  }
+                ]
+              },
+              {
+                "class": "Label",
+                "name": "lblVazio",
+                "h_align": "center",
+                "wrap": true,
+                "color": "text_muted",
+                "align": "client"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "ClientDataSet",
+        "name": "cdsLista",
+        "children": [
+          {
+            "class": "Field",
+            "name": "fldListaDia",
+            "field_name": "dia"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaRotulo",
+            "field_name": "rotulo"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaSub",
+            "field_name": "sub"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaCobertura",
+            "field_name": "cobertura",
+            "type": "float"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaTipo",
+            "field_name": "tipo"
+          }
+        ]
+      },
+      {
+        "class": "DataSource",
+        "name": "dsLista",
+        "data_set": "cdsLista"
+      }
+    ]
+  }
+}

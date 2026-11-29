@@ -1,0 +1,259 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "fraParametros",
+    "caption": "fraParametros",
+    "width": 900,
+    "height": 700,
+    "fill": "sup",
+    "on_resize": "fraParametros_resize",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlTopo",
+        "fill": "sup",
+        "radius": 0,
+        "height": 64,
+        "align": "top",
+        "padding": [4, 12],
+        "children": [
+          {
+            "class": "Button",
+            "name": "btnVoltar",
+            "icon": "vms-voltar",
+            "icon_size": 24,
+            "width": 40,
+            "height": 40,
+            "align": "left",
+            "margins": [0, 4],
+            "style": "icon",
+            "text_color": "text",
+            "hint": "Voltar",
+            "on_click": "btnVoltar_click"
+          },
+          {
+            "class": "Button",
+            "name": "btnSalvar",
+            "text": "Salvar",
+            "width": 97,
+            "height": 40,
+            "align": "right",
+            "margins": [0, 0, 8, 0],
+            "auto_size": true,
+            "on_click": "btnSalvar_click"
+          },
+          {
+            "class": "Label",
+            "name": "lblTitulo",
+            "text": "Parâmetros",
+            "align": "client",
+            "margins": [4, 0],
+            "font_size": 22
+          }
+        ]
+      },
+      {
+        "class": "Layout",
+        "name": "layTopo",
+        "height": 136,
+        "align": "top",
+        "margins": [12, 4, 12, 0],
+        "auto_size": true,
+        "children": [
+          {
+            "class": "Panel",
+            "name": "pnlSenha",
+            "align": "top",
+            "margins": [0, 0, 0, 8],
+            "padding": [16, 12],
+            "visible": false,
+            "auto_size": true,
+            "style": "card",
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblSenhaTitulo",
+                "text": "Senha do servidor",
+                "align": "top",
+                "auto_size": true,
+                "font_size": 16,
+                "font_weight": "semibold"
+              },
+              {
+                "class": "Label",
+                "name": "lblSenhaEstado",
+                "wrap": true,
+                "color": "text_muted",
+                "align": "top",
+                "margins": [0, 2, 0, 10],
+                "auto_size": true
+              },
+              {
+                "class": "Edit",
+                "name": "edtSenhaUsuario",
+                "label": "Usuário",
+                "height": 56,
+                "align": "top",
+                "margins": [0, 0, 0, 20],
+                "style": "filled",
+                "font_size": 16
+              },
+              {
+                "class": "Label",
+                "name": "lblSenhaUsuarioAjuda",
+                "text": "deixe como está para não mudar",
+                "wrap": true,
+                "color": "text_muted",
+                "align": "top",
+                "margins": [16, -16, 0, 12],
+                "auto_size": true,
+                "font_size": 12
+              },
+              {
+                "class": "Edit",
+                "name": "edtSenhaNova",
+                "password": true,
+                "label": "Nova senha",
+                "height": 56,
+                "align": "top",
+                "margins": [0, 0, 0, 20],
+                "style": "filled",
+                "font_size": 16
+              },
+              {
+                "class": "Edit",
+                "name": "edtSenhaRepita",
+                "password": true,
+                "label": "Repita",
+                "height": 56,
+                "align": "top",
+                "margins": [0, 0, 0, 20],
+                "style": "filled",
+                "font_size": 16
+              },
+              {
+                "class": "Label",
+                "name": "lblSenhaErro",
+                "wrap": true,
+                "color": "danger",
+                "align": "top",
+                "margins": [0, 0, 0, 8],
+                "auto_size": true
+              },
+              {
+                "class": "Layout",
+                "name": "laySenhaAcoes",
+                "height": 40,
+                "align": "top",
+                "children": [
+                  {
+                    "class": "Button",
+                    "name": "btnSenhaSalvar",
+                    "text": "Definir senha",
+                    "height": 40,
+                    "align": "left",
+                    "margins": [0, 0, 8, 0],
+                    "auto_size": true,
+                    "on_click": "btnSenhaSalvar_click"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "class": "Edit",
+            "name": "edtFiltro",
+            "placeholder": "filtrar (ex.: analytics)",
+            "on_change": "edtFiltro_change",
+            "height": 40,
+            "align": "top",
+            "margins": [0, 0, 0, 12]
+          },
+          {
+            "class": "Label",
+            "name": "lblErro",
+            "wrap": true,
+            "color": "danger",
+            "height": 0,
+            "align": "top",
+            "auto_size": true
+          },
+          {
+            "class": "Label",
+            "name": "lblVazio",
+            "text": "carregando...",
+            "h_align": "center",
+            "color": "text_muted",
+            "height": 84,
+            "align": "top"
+          }
+        ]
+      },
+      {
+        "class": "DataRepeater",
+        "name": "drLista",
+        "data_source": "dsLista",
+        "item_height": 57,
+        "on_bind": "drLista_bind",
+        "align": "client",
+        "margins": [12, 0],
+        "children": [
+          {
+            "class": "Layout",
+            "name": "linItem",
+            "height": 57,
+            "padding": [0, 8],
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblChave",
+                "text": "chave",
+                "wrap": true,
+                "color": "text_muted",
+                "width": 230,
+                "align": "left",
+                "font_size": 12
+              },
+              {
+                "class": "Edit",
+                "name": "edtValor",
+                "on_change": "edtValor_change",
+                "height": 40,
+                "align": "client",
+                "margins": [12, 0, 0, 0]
+              },
+              {
+                "class": "Divider",
+                "name": "divLinha",
+                "height": 1,
+                "align": "bottom"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "ClientDataSet",
+        "name": "cdsLista",
+        "children": [
+          {
+            "class": "Field",
+            "name": "fldListaChave",
+            "field_name": "chave"
+          },
+          {
+            "class": "Field",
+            "name": "fldListaValor",
+            "field_name": "valor"
+          }
+        ]
+      },
+      {
+        "class": "DataSource",
+        "name": "dsLista",
+        "data_set": "cdsLista"
+      }
+    ]
+  }
+}

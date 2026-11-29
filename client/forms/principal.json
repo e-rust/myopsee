@@ -1,0 +1,88 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "frmPrincipal",
+    "caption": "Myopsee",
+    "position": "screen_center",
+    "key_preview": true,
+    "on_show": "frmPrincipal_show",
+    "on_close_query": "frmPrincipal_close_query",
+    "on_back": "frmPrincipal_back",
+    "width": 1400,
+    "height": 900,
+    "fill": "sup",
+    "on_key_down": "frmPrincipal_key_down",
+    "children": [
+      {
+        "class": "Frame",
+        "name": "frInicio",
+        "form": "fraInicio",
+        "align": "client"
+      },
+      {
+        "class": "Frame",
+        "name": "frServidores",
+        "form": "fraServidores",
+        "align": "client",
+        "visible": false
+      },
+      {
+        "class": "Frame",
+        "name": "frServidor",
+        "form": "fraServidor",
+        "align": "client",
+        "visible": false
+      },
+      {
+        "class": "Frame",
+        "name": "frParametros",
+        "form": "fraParametros",
+        "align": "client",
+        "visible": false
+      },
+      {
+        "class": "Frame",
+        "name": "frCameras",
+        "form": "fraCameras",
+        "align": "client",
+        "visible": false
+      },
+      {
+        "class": "Frame",
+        "name": "frCamera",
+        "form": "fraCamera",
+        "align": "client",
+        "visible": false
+      },
+      {
+        "class": "Frame",
+        "name": "frDias",
+        "form": "fraDias",
+        "align": "client",
+        "visible": false
+      },
+      {
+        "class": "Frame",
+        "name": "frPlayer",
+        "form": "fraPlayer",
+        "align": "client",
+        "visible": false
+      },
+      {
+        "class": "Frame",
+        "name": "frWeb",
+        "form": "fraWeb",
+        "align": "client",
+        "visible": false
+      },
+      {
+        "class": "EventInterceptor",
+        "name": "eiMouse",
+        "scope": "application",
+        "events": "on_pointer_down",
+        "on_intercept": "eiMouse_intercept"
+      }
+    ]
+  }
+}
