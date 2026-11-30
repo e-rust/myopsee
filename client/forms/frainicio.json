@@ -63,7 +63,7 @@
           {
             "class": "Label",
             "name": "lblTitulo",
-            "text": "VMS",
+            "text": "Myopsee",
             "align": "client",
             "margins": [12, 0, 4, 0],
             "font_size": 22
