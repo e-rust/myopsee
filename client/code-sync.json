@@ -42,7 +42,8 @@
     "fraPlayer.btnHistorico_click": 1,
     "fraPlayer.btnSom_click": 2,
     "fraPlayer.btnTocar_click": 1,
-    "fraPlayer.btnVelocidade_click": 8,
+    "fraPlayer.btnVelItem_click": 1,
+    "fraPlayer.btnVelocidade_click": 9,
     "fraPlayer.btnVoltar_click": 1,
     "fraPlayer.fraPlayer_resize": 2,
     "fraPlayer.pnlPalco_dblclick": 1,
@@ -148,6 +149,11 @@
         "fraPlayer/btnHistorico.on_click": "btnHistorico_click",
         "fraPlayer/btnSom.on_click": "btnSom_click",
         "fraPlayer/btnTocar.on_click": "btnTocar_click",
+        "fraPlayer/btnVel1.on_click": "btnVelItem_click",
+        "fraPlayer/btnVel16.on_click": "btnVelItem_click",
+        "fraPlayer/btnVel2.on_click": "btnVelItem_click",
+        "fraPlayer/btnVel4.on_click": "btnVelItem_click",
+        "fraPlayer/btnVel8.on_click": "btnVelItem_click",
         "fraPlayer/btnVelocidade.on_click": "btnVelocidade_click",
         "fraPlayer/btnVoltar.on_click": "btnVoltar_click",
         "fraPlayer/fraPlayer.on_resize": "fraPlayer_resize",
@@ -419,9 +425,13 @@
           "hash": "v2:c223340570f4a917",
           "seen": 1
         },
+        "fraPlayer.btnVelItem_click": {
+          "hash": "v2:7091e0570e80ca50",
+          "seen": 1
+        },
         "fraPlayer.btnVelocidade_click": {
-          "hash": "v2:dcf2cddf44ace4ce",
-          "seen": 8
+          "hash": "v2:37cec20708de5110",
+          "seen": 9
         },
         "fraPlayer.btnVoltar_click": {
           "hash": "v2:0db10a3255fa5130",

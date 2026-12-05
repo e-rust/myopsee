@@ -121,6 +121,24 @@ impl DataRepeater {
     pub fn set_kind_field(self, ui: &mut Ui, value: impl Into<String>) {
         handles::write(ui, self.id, "kind_field", Into::<String>::into(value))
     }
+    pub fn anchor(self, ui: &Ui) -> aylis::prelude::ListAnchor {
+        handles::read_enum::<aylis::prelude::ListAnchor>(ui, self.id, "anchor")
+    }
+    pub fn set_anchor(self, ui: &mut Ui, value: aylis::prelude::ListAnchor) {
+        handles::write(ui, self.id, "anchor", PropValue::enum_value(value))
+    }
+    pub fn load_more_at(self, ui: &Ui) -> aylis::prelude::LoadMoreAt {
+        handles::read_enum::<aylis::prelude::LoadMoreAt>(ui, self.id, "load_more_at")
+    }
+    pub fn set_load_more_at(self, ui: &mut Ui, value: aylis::prelude::LoadMoreAt) {
+        handles::write(ui, self.id, "load_more_at", PropValue::enum_value(value))
+    }
+    pub fn measure_items(self, ui: &Ui) -> bool {
+        handles::read(ui, self.id, "measure_items").and_then(|v| v.to_bool().ok()).unwrap_or_default()
+    }
+    pub fn set_measure_items(self, ui: &mut Ui, value: bool) {
+        handles::write(ui, self.id, "measure_items", value)
+    }
     pub fn on_bind(self, ui: &Ui) -> String {
         handles::text(ui, handles::read(ui, self.id, "on_bind"))
     }
@@ -132,6 +150,18 @@ impl DataRepeater {
     }
     pub fn set_on_load_more(self, ui: &mut Ui, value: impl Into<String>) {
         handles::write(ui, self.id, "on_load_more", Into::<String>::into(value))
+    }
+    pub fn on_load_previous(self, ui: &Ui) -> String {
+        handles::text(ui, handles::read(ui, self.id, "on_load_previous"))
+    }
+    pub fn set_on_load_previous(self, ui: &mut Ui, value: impl Into<String>) {
+        handles::write(ui, self.id, "on_load_previous", Into::<String>::into(value))
+    }
+    pub fn on_scroll(self, ui: &Ui) -> String {
+        handles::text(ui, handles::read(ui, self.id, "on_scroll"))
+    }
+    pub fn set_on_scroll(self, ui: &mut Ui, value: impl Into<String>) {
+        handles::write(ui, self.id, "on_scroll", Into::<String>::into(value))
     }
     pub fn on_swipe_action(self, ui: &Ui) -> String {
         handles::text(ui, handles::read(ui, self.id, "on_swipe_action"))
@@ -162,6 +192,12 @@ impl DataRepeater {
     }
     pub fn set_on_item_activate(self, ui: &mut Ui, value: impl Into<String>) {
         handles::write(ui, self.id, "on_item_activate", Into::<String>::into(value))
+    }
+    pub fn scroll_offset(self, ui: &Ui) -> f64 {
+        handles::read(ui, self.id, "scroll_offset").and_then(|v| v.to_f64().ok()).unwrap_or_default()
+    }
+    pub fn set_scroll_offset(self, ui: &mut Ui, value: f64) {
+        handles::write(ui, self.id, "scroll_offset", value)
     }
     pub fn left(self, ui: &Ui) -> f64 {
         handles::read(ui, self.id, "left").and_then(|v| v.to_f64().ok()).unwrap_or_default()
@@ -194,7 +230,7 @@ impl DataRepeater {
         handles::write(ui, self.id, "align", PropValue::enum_value(value))
     }
     pub fn anchors(self, ui: &Ui) -> aylis::prelude::Anchors {
-        handles::read(ui, self.id, "anchors").and_then(|v| v.to_anchors().ok()).unwrap_or_default()
+        handles::read(ui, self.id, "anchors").and_then(|v| <aylis::prelude::Anchors as aylis::core::prop::PropType>::from_value(v).ok()).unwrap_or_default()
     }
     pub fn set_anchors(self, ui: &mut Ui, value: aylis::prelude::Anchors) {
         handles::write(ui, self.id, "anchors", PropValue::from(value))
@@ -276,6 +312,18 @@ impl DataRepeater {
     }
     pub fn set_accepts_drops(self, ui: &mut Ui, value: bool) {
         handles::write(ui, self.id, "accepts_drops", value)
+    }
+    pub fn accepts_files(self, ui: &Ui) -> bool {
+        handles::read(ui, self.id, "accepts_files").and_then(|v| v.to_bool().ok()).unwrap_or_default()
+    }
+    pub fn set_accepts_files(self, ui: &mut Ui, value: bool) {
+        handles::write(ui, self.id, "accepts_files", value)
+    }
+    pub fn captures_zoom_wheel(self, ui: &Ui) -> bool {
+        handles::read(ui, self.id, "captures_zoom_wheel").and_then(|v| v.to_bool().ok()).unwrap_or_default()
+    }
+    pub fn set_captures_zoom_wheel(self, ui: &mut Ui, value: bool) {
+        handles::write(ui, self.id, "captures_zoom_wheel", value)
     }
     pub fn drag_data(self, ui: &Ui) -> String {
         handles::text(ui, handles::read(ui, self.id, "drag_data"))
@@ -396,6 +444,12 @@ impl DataRepeater {
     }
     pub fn set_auto_size(self, ui: &mut Ui, value: bool) {
         handles::write(ui, self.id, "auto_size", value)
+    }
+    pub fn auto_width(self, ui: &Ui) -> bool {
+        handles::read(ui, self.id, "auto_width").and_then(|v| v.to_bool().ok()).unwrap_or_default()
+    }
+    pub fn set_auto_width(self, ui: &mut Ui, value: bool) {
+        handles::write(ui, self.id, "auto_width", value)
     }
     pub fn column_span(self, ui: &Ui) -> i64 {
         handles::read(ui, self.id, "column_span").and_then(|v| v.to_i64().ok()).unwrap_or_default()
@@ -553,6 +607,18 @@ impl DataRepeater {
     pub fn set_popup_menu(self, ui: &mut Ui, value: impl Into<handles::Ref>) {
         handles::write(ui, self.id, "popup_menu", Into::<handles::Ref>::into(value))
     }
+    pub fn hover_card(self, ui: &Ui) -> Option<ComponentId> {
+        handles::read_ref(ui, self.id, "hover_card")
+    }
+    pub fn set_hover_card(self, ui: &mut Ui, value: impl Into<handles::Ref>) {
+        handles::write(ui, self.id, "hover_card", Into::<handles::Ref>::into(value))
+    }
+    pub fn hover_delay(self, ui: &Ui) -> f64 {
+        handles::read(ui, self.id, "hover_delay").and_then(|v| v.to_f64().ok()).unwrap_or_default()
+    }
+    pub fn set_hover_delay(self, ui: &mut Ui, value: f64) {
+        handles::write(ui, self.id, "hover_delay", value)
+    }
     pub fn on_click(self, ui: &Ui) -> String {
         handles::text(ui, handles::read(ui, self.id, "on_click"))
     }
@@ -667,6 +733,30 @@ impl DataRepeater {
     pub fn set_on_drag_end(self, ui: &mut Ui, value: impl Into<String>) {
         handles::write(ui, self.id, "on_drag_end", Into::<String>::into(value))
     }
+    pub fn on_files_enter(self, ui: &Ui) -> String {
+        handles::text(ui, handles::read(ui, self.id, "on_files_enter"))
+    }
+    pub fn set_on_files_enter(self, ui: &mut Ui, value: impl Into<String>) {
+        handles::write(ui, self.id, "on_files_enter", Into::<String>::into(value))
+    }
+    pub fn on_files_over(self, ui: &Ui) -> String {
+        handles::text(ui, handles::read(ui, self.id, "on_files_over"))
+    }
+    pub fn set_on_files_over(self, ui: &mut Ui, value: impl Into<String>) {
+        handles::write(ui, self.id, "on_files_over", Into::<String>::into(value))
+    }
+    pub fn on_files_leave(self, ui: &Ui) -> String {
+        handles::text(ui, handles::read(ui, self.id, "on_files_leave"))
+    }
+    pub fn set_on_files_leave(self, ui: &mut Ui, value: impl Into<String>) {
+        handles::write(ui, self.id, "on_files_leave", Into::<String>::into(value))
+    }
+    pub fn on_files_drop(self, ui: &Ui) -> String {
+        handles::text(ui, handles::read(ui, self.id, "on_files_drop"))
+    }
+    pub fn set_on_files_drop(self, ui: &mut Ui, value: impl Into<String>) {
+        handles::write(ui, self.id, "on_files_drop", Into::<String>::into(value))
+    }
     pub fn index_of(self, ui: &mut Ui, component: impl Handle) -> Result<i64, String> {
         let v = handles::try_call(ui, self.id, "index_of", &[PropValue::Component(Some(component.id()))])?;
         Ok(v.to_i64().unwrap_or_default())
@@ -678,13 +768,36 @@ impl DataRepeater {
     pub fn select(self, ui: &mut Ui, index: i64) -> Result<(), String> {
         handles::try_call(ui, self.id, "select", &[index.into()]).map(|_| ())
     }
-    pub fn scroll_to(self, ui: &mut Ui, index: i64) -> Result<(), String> {
-        handles::try_call(ui, self.id, "scroll_to", &[index.into()]).map(|_| ())
+    pub fn scroll_to(self, ui: &mut Ui, index: i64, animated: bool) -> Result<(), String> {
+        handles::try_call(ui, self.id, "scroll_to", &[index.into(), animated.into()]).map(|_| ())
+    }
+    pub fn scroll_to_item(self, ui: &mut Ui, index: i64, align: aylis::prelude::ScrollAlign, offset: f64, animated: bool) -> Result<(), String> {
+        handles::try_call(ui, self.id, "scroll_to_item", &[index.into(), PropValue::enum_value(align), offset.into(), animated.into()]).map(|_| ())
+    }
+    pub fn scroll_by(self, ui: &mut Ui, delta: f64) -> Result<(), String> {
+        handles::try_call(ui, self.id, "scroll_by", &[delta.into()]).map(|_| ())
+    }
+    pub fn insert_items(self, ui: &mut Ui, at: i64, count: i64) -> Result<(), String> {
+        handles::try_call(ui, self.id, "insert_items", &[at.into(), count.into()]).map(|_| ())
+    }
+    pub fn invalidate_sizes(self, ui: &mut Ui, from: i64, count: i64) -> Result<(), String> {
+        handles::try_call(ui, self.id, "invalidate_sizes", &[from.into(), count.into()]).map(|_| ())
+    }
+    pub fn item_extent(self, ui: &mut Ui) -> Result<f64, String> {
+        let v = handles::try_call(ui, self.id, "item_extent", &[])?;
+        Ok(v.to_f64().unwrap_or_default())
     }
     pub fn refresh_item(self, ui: &mut Ui, index: i64) -> Result<(), String> {
         handles::try_call(ui, self.id, "refresh_item", &[index.into()]).map(|_| ())
     }
     pub fn refresh(self, ui: &mut Ui) -> Result<(), String> {
         handles::try_call(ui, self.id, "refresh", &[]).map(|_| ())
+    }
+    pub fn content_height(self, ui: &mut Ui, width: f64) -> Result<f64, String> {
+        let v = handles::try_call(ui, self.id, "content_height", &[width.into()])?;
+        Ok(v.to_f64().unwrap_or_default())
+    }
+    pub fn begin_drag_files(self, ui: &mut Ui, paths: &[&str]) -> Result<(), String> {
+        handles::try_call(ui, self.id, "begin_drag_files", &[handles::list_value(paths)]).map(|_| ())
     }
 }

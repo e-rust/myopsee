@@ -54,8 +54,6 @@ pub struct Data {
     /// A faixa de miniaturas que sobe da régua enquanto o dedo está nela.
     tiras: Rc<RefCell<Tiras>>,
     tiras_pintura: bool,
-    /// O clique dos itens do popVelocidade já ligado (veja o btnVelocidade_click).
-    vel_ligada: bool,
     tiras_versao: i64,
 }
 
@@ -711,18 +709,6 @@ impl FraPlayer {
         self.mostrar_barras(ui, true);
     }
 
-    /// Esconde o popover para valer. Contorno: o popup() deixa o Popover seguindo a âncora,
-    /// e a cada layout ele fica visível se a âncora está, então o close() e o
-    /// set_visible(false) não duram. Seguindo um botão dele mesmo (`item`), com ele escondido
-    /// o layout o mantém escondido; o próximo popup() volta a seguir a âncora.
-    fn fechar_popover(ui: &mut Ui, pop: ComponentId, item: ComponentId) {
-        ui.follow(pop, item);
-        if let Some(c) = ui.control_mut(pop) {
-            c.set_visible(false);
-        }
-        ui.invalidate();
-    }
-
     /// A velocidade da gravação, no botão e no tocador.
     fn set_velocidade(&mut self, ui: &mut Ui, v: f64) {
         self.data.velocidade = v;
@@ -920,24 +906,15 @@ impl FraPlayer {
         for (b, s) in itens {
             b.set_style(ui, if v == s { crate::generated::ButtonStyle::Tonal } else { crate::generated::ButtonStyle::Flat });
         }
-        if !self.data.vel_ligada {
-            // Contorno: o Popover aberto passa para a raiz do frmPrincipal, e o on_click do
-            // designer procura o fraPlayer subindo de lá e não acha (o clique se perde). O
-            // clique vai ligado aqui e chega ao fraPlayer pelo btnVelocidade, que fica nele.
-            self.data.vel_ligada = true;
-            let ancora = self.btnVelocidade.id;
-            let pop = self.popVelocidade.id;
-            let item = self.btnVel1.id;
-            for (b, s) in itens {
-                ui.on_click(b.id, move |ui, _| {
-                    Self::fechar_popover(ui, pop, item);
-                    ui.with_form::<FraPlayer>(ancora, move |f, ui| f.set_velocidade(ui, s));
-                });
-            }
-            // O clique fora e o Escape escondem, mas o layout mostraria de novo.
-            ui.on(pop, "on_close", move |ui, _, _| Self::fechar_popover(ui, pop, item));
-        }
         let _ = self.popVelocidade.popup(ui, self.btnVelocidade);
+    }
+
+    /// Um item do popVelocidade: a velocidade está no `tag` do botão.
+    pub fn btnVelItem_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
+        let _ = args;
+        let v = ui.control(sender).map_or(1, |c| c.tag()) as f64;
+        let _ = self.popVelocidade.close(ui);
+        self.set_velocidade(ui, v);
     }
 
     pub fn btnSom_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
