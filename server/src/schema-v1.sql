@@ -289,12 +289,11 @@ INSERT OR IGNORE INTO setting (key, value, updated_at_ms) VALUES
   ('auth.user',                    'admin',       0),
   -- pbkdf2$iteracoes$sal$hash. Vazio = senha ainda nao definida.
   ('auth.hash',                    '',            0),
-  ('auth.sessionHours',            '720',         0),
   ('api.maxBlocksPerRequest',      '32',          0),
 
   ('analytics.enabled',            '0',           0),
-  ('analytics.stepMs',             '2000',        0),
-  ('analytics.motionThreshold',    '0.006',       0),
+  ('analytics.stepMs',             '500',         0),
+  ('analytics.motionThreshold',    '0.002',       0),
   ('analytics.sceneChangeThreshold','0.85',       0),
   -- O lado da grade de decisao, como fracao de 64x36. Mais grossa = cego para
   -- movimento de pouco contraste.

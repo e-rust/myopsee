@@ -1,0 +1,415 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "fraDeteccao",
+    "caption": "fraDeteccao",
+    "width": 900,
+    "height": 800,
+    "fill": "sup",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlTopo",
+        "fill": "sup",
+        "radius": 0,
+        "height": 64,
+        "align": "top",
+        "padding": [4, 12],
+        "children": [
+          {
+            "class": "Button",
+            "name": "btnVoltar",
+            "icon": "vms-voltar",
+            "icon_size": 24,
+            "width": 40,
+            "height": 40,
+            "align": "left",
+            "margins": [0, 4],
+            "style": "icon",
+            "text_color": "text",
+            "hint": "Voltar",
+            "on_click": "btnVoltar_click"
+          },
+          {
+            "class": "ComboBox",
+            "name": "cbCamera",
+            "on_change": "cbCamera_change",
+            "width": 200,
+            "height": 40,
+            "align": "right",
+            "margins": [8, 0, 0, 0]
+          },
+          {
+            "class": "Label",
+            "name": "lblTitulo",
+            "text": "Detecção de movimento",
+            "align": "client",
+            "margins": [4, 0],
+            "font_size": 22
+          }
+        ]
+      },
+      {
+        "class": "Layout",
+        "name": "layTrecho",
+        "height": 48,
+        "align": "top",
+        "padding": [12, 4],
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblInicio",
+            "text": "Início",
+            "color": "text_muted",
+            "width": 44,
+            "align": "left"
+          },
+          {
+            "class": "DateTimeEdit",
+            "name": "dtInicio",
+            "width": 210,
+            "height": 40,
+            "align": "left",
+            "margins": [0, 0, 12, 0]
+          },
+          {
+            "class": "SegmentedControl",
+            "name": "segPeriodo",
+            "items": "1 min;3 min;5 min;10 min;15 min;30 min",
+            "item_index": 1,
+            "width": 400,
+            "height": 36,
+            "align": "left",
+            "margins": [0, 2, 12, 2]
+          },
+          {
+            "class": "Button",
+            "name": "btnAnalisar",
+            "text": "Analisar",
+            "width": 112,
+            "height": 40,
+            "align": "left",
+            "auto_size": true,
+            "on_click": "btnAnalisar_click"
+          }
+        ]
+      },
+      {
+        "class": "ScrollBox",
+        "name": "sbAjuste",
+        "height": 300,
+        "align": "bottom",
+        "padding": [12, 8, 12, 12],
+        "fill": "sup2",
+        "children": [
+          {
+            "class": "Layout",
+            "name": "laySens",
+            "height": 24,
+            "align": "top",
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblSensValor",
+                "text": "—",
+                "h_align": "trailing",
+                "color": "primary",
+                "width": 90,
+                "align": "right",
+                "font_weight": "semibold"
+              },
+              {
+                "class": "Label",
+                "name": "lblSens",
+                "text": "Sensibilidade",
+                "align": "client",
+                "font_weight": "semibold"
+              }
+            ]
+          },
+          {
+            "class": "TrackBar",
+            "name": "tbLimiar",
+            "value": 500,
+            "max": 1000,
+            "on_change": "tbLimiar_change",
+            "height": 32,
+            "align": "top"
+          },
+          {
+            "class": "Layout",
+            "name": "layEscala",
+            "height": 18,
+            "align": "top",
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblPegaMais",
+                "text": "pega mais",
+                "h_align": "trailing",
+                "color": "text_muted",
+                "width": 90,
+                "align": "right",
+                "font_size": 11
+              },
+              {
+                "class": "Label",
+                "name": "lblPegaMenos",
+                "text": "pega menos",
+                "color": "text_muted",
+                "align": "client",
+                "font_size": 11
+              }
+            ]
+          },
+          {
+            "class": "Label",
+            "name": "lblResumo",
+            "text": "—",
+            "wrap": true,
+            "color": "text_muted",
+            "align": "top",
+            "margins": [0, 6, 0, 10],
+            "auto_size": true
+          },
+          {
+            "class": "Layout",
+            "name": "layCena",
+            "height": 24,
+            "align": "top",
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblCenaValor",
+                "text": "85%",
+                "h_align": "trailing",
+                "color": "primary",
+                "width": 90,
+                "align": "right",
+                "font_weight": "semibold"
+              },
+              {
+                "class": "Label",
+                "name": "lblCena",
+                "text": "Cena nova acima de",
+                "align": "client"
+              }
+            ]
+          },
+          {
+            "class": "TrackBar",
+            "name": "tbCena",
+            "value": 85,
+            "min": 20,
+            "on_change": "tbCena_change",
+            "height": 32,
+            "align": "top"
+          },
+          {
+            "class": "Label",
+            "name": "lblCenaAjuda",
+            "text": "Mudança que toma o quadro inteiro — luz acendendo, infravermelho entrando, câmera empurrada — não é movimento: acima deste valor o quadro é descartado.",
+            "wrap": true,
+            "color": "text_muted",
+            "height": 33,
+            "align": "top",
+            "margins": [0, 0, 0, 10],
+            "auto_size": true,
+            "font_size": 12
+          },
+          {
+            "class": "Layout",
+            "name": "layDelta",
+            "height": 24,
+            "align": "top",
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblDeltaValor",
+                "text": "14 de 255",
+                "h_align": "trailing",
+                "color": "primary",
+                "width": 90,
+                "align": "right",
+                "font_weight": "semibold"
+              },
+              {
+                "class": "Label",
+                "name": "lblDelta",
+                "text": "Mudança de cinza por célula",
+                "align": "client"
+              }
+            ]
+          },
+          {
+            "class": "TrackBar",
+            "name": "tbDelta",
+            "value": 14,
+            "min": 4,
+            "max": 60,
+            "on_change": "tbDelta_change",
+            "height": 32,
+            "align": "top"
+          },
+          {
+            "class": "Label",
+            "name": "lblDeltaAjuda",
+            "text": "O mínimo que o cinza médio de uma célula precisa mudar para ela contar como mexida. O servidor sobe esse mínimo sozinho onde a imagem oscila (chuva, folhas, chiado do infravermelho, relógio na tela); valores baixos (10 a 16) pegam movimento de pouco contraste.",
+            "wrap": true,
+            "color": "text_muted",
+            "height": 33,
+            "align": "top",
+            "margins": [0, 0, 0, 10],
+            "auto_size": true,
+            "font_size": 12
+          },
+          {
+            "class": "Layout",
+            "name": "layGrade",
+            "height": 40,
+            "align": "top",
+            "children": [
+              {
+                "class": "SegmentedControl",
+                "name": "segGrade",
+                "items": "64×36;32×18;16×9",
+                "on_change": "segGrade_change",
+                "width": 300,
+                "height": 36,
+                "align": "right"
+              },
+              {
+                "class": "Label",
+                "name": "lblGrade",
+                "text": "Grade da análise",
+                "align": "client"
+              }
+            ]
+          },
+          {
+            "class": "Layout",
+            "name": "layPasso",
+            "height": 40,
+            "align": "top",
+            "margins": [0, 6, 0, 0],
+            "children": [
+              {
+                "class": "SegmentedControl",
+                "name": "segPasso",
+                "items": "0,5 s;1 s;2 s;5 s",
+                "item_index": 2,
+                "on_change": "segPasso_change",
+                "width": 300,
+                "height": 36,
+                "align": "right"
+              },
+              {
+                "class": "Label",
+                "name": "lblPasso",
+                "text": "Uma análise a cada",
+                "align": "client"
+              }
+            ]
+          },
+          {
+            "class": "Label",
+            "name": "lblRefazer",
+            "text": "Cena, célula, grade e passo mudam a conta do servidor: depois de mexer neles, toque em Analisar de novo. A sensibilidade recolore na hora.",
+            "wrap": true,
+            "color": "text_muted",
+            "height": 33,
+            "align": "top",
+            "margins": [0, 8, 0, 0],
+            "auto_size": true,
+            "font_size": 12
+          },
+          {
+            "class": "Layout",
+            "name": "layAcoes",
+            "height": 40,
+            "align": "top",
+            "margins": [0, 12, 0, 0],
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnAplicar",
+                "text": "Aplicar no servidor",
+                "width": 197,
+                "height": 40,
+                "align": "left",
+                "auto_size": true,
+                "on_click": "btnAplicar_click"
+              }
+            ]
+          },
+          {
+            "class": "Label",
+            "name": "lblMsg",
+            "wrap": true,
+            "color": "text_muted",
+            "height": 0,
+            "align": "top",
+            "margins": [0, 8, 0, 0],
+            "auto_size": true
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlCurva",
+        "fill": "#141414",
+        "radius": 0,
+        "height": 96,
+        "align": "bottom",
+        "cursor": "pointer",
+        "on_pointer_down": "pnlCurva_down"
+      },
+      {
+        "class": "Panel",
+        "name": "pnlQuadro",
+        "fill": "#000000",
+        "radius": 0,
+        "align": "client",
+        "clip_children": true,
+        "children": [
+          {
+            "class": "Image",
+            "name": "imgQuadro",
+            "align": "client",
+            "hit_test": false
+          },
+          {
+            "class": "Panel",
+            "name": "pnlCaixa",
+            "fill": "transparent",
+            "radius": 0,
+            "align": "client",
+            "hit_test": false
+          },
+          {
+            "class": "Panel",
+            "name": "pnlSelo",
+            "fill": "#121212A0",
+            "radius": 16,
+            "left": 12,
+            "top": 12,
+            "width": 260,
+            "height": 34,
+            "padding": [12, 0],
+            "hit_test": false,
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblSelo",
+                "text": "escolha o trecho e toque em Analisar",
+                "align": "client",
+                "font_weight": "semibold"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -12,7 +12,10 @@ pub struct FrmPrincipal {
     pub frCamera: Frame,
     pub frDias: Frame,
     pub frPlayer: Frame,
-    pub frWeb: Frame,
+    pub frEventos: Frame,
+    pub frCamerasServ: Frame,
+    pub frCameraServ: Frame,
+    pub frDeteccao: Frame,
     pub eiMouse: EventInterceptor,
     pub data: super::principal::Data,
 }
@@ -30,7 +33,10 @@ pub struct FrmPrincipalComponents {
     pub frCamera: Frame,
     pub frDias: Frame,
     pub frPlayer: Frame,
-    pub frWeb: Frame,
+    pub frEventos: Frame,
+    pub frCamerasServ: Frame,
+    pub frCameraServ: Frame,
+    pub frDeteccao: Frame,
     pub eiMouse: EventInterceptor,
 }
 
@@ -57,7 +63,10 @@ impl FrmPrincipal {
             frCamera: Frame { id: handles::resolve(ui, root, "frCamera", "Frame", &mut problems) },
             frDias: Frame { id: handles::resolve(ui, root, "frDias", "Frame", &mut problems) },
             frPlayer: Frame { id: handles::resolve(ui, root, "frPlayer", "Frame", &mut problems) },
-            frWeb: Frame { id: handles::resolve(ui, root, "frWeb", "Frame", &mut problems) },
+            frEventos: Frame { id: handles::resolve(ui, root, "frEventos", "Frame", &mut problems) },
+            frCamerasServ: Frame { id: handles::resolve(ui, root, "frCamerasServ", "Frame", &mut problems) },
+            frCameraServ: Frame { id: handles::resolve(ui, root, "frCameraServ", "Frame", &mut problems) },
+            frDeteccao: Frame { id: handles::resolve(ui, root, "frDeteccao", "Frame", &mut problems) },
             eiMouse: EventInterceptor { id: handles::resolve(ui, root, "eiMouse", "EventInterceptor", &mut problems) },
             data: Default::default(),
         };
@@ -74,7 +83,10 @@ impl FrmPrincipal {
             frCamera: instance.frCamera,
             frDias: instance.frDias,
             frPlayer: instance.frPlayer,
-            frWeb: instance.frWeb,
+            frEventos: instance.frEventos,
+            frCamerasServ: instance.frCamerasServ,
+            frCameraServ: instance.frCameraServ,
+            frDeteccao: instance.frDeteccao,
             eiMouse: instance.eiMouse,
         }));
         Ok(Box::new(instance))
@@ -154,7 +166,10 @@ impl FrmPrincipal {
             "frCamera" => Some(self.frCamera),
             "frDias" => Some(self.frDias),
             "frPlayer" => Some(self.frPlayer),
-            "frWeb" => Some(self.frWeb),
+            "frEventos" => Some(self.frEventos),
+            "frCamerasServ" => Some(self.frCamerasServ),
+            "frCameraServ" => Some(self.frCameraServ),
+            "frDeteccao" => Some(self.frDeteccao),
             _ => None,
         }
     }

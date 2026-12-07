@@ -168,7 +168,6 @@ fn run() -> Result<(), String> {
     log.info("main", &format!("Ao vivo: {}", cfg.live.describe()));
     log.info("main", &format!("Analise de imagem: {}", cfg.analytics.describe()));
     log.info("main", &format!("Banco: {}", db::describe(&db)));
-    log.info("main", &vms_core::ui::describe());
 
     // 4. Antes de gravar: abrir espaço e fechar o que ficou aberto.
     let thumbs_dir = thumbs::default_cache_dir();

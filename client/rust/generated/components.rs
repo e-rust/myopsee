@@ -58,12 +58,47 @@ impl aylis::prelude::PropEnum for ButtonStyle {
 
 /// Os valores de um enum do acesso tipado.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum ComboBoxStyle {
+    #[default]
+    Default,
+    Outlined,
+}
+
+impl aylis::prelude::PropEnum for ComboBoxStyle {
+    const NAMES: &'static [&'static str] = &["", "outlined"];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default, Self::Outlined].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum DataRepeaterStyle {
     #[default]
     Default,
 }
 
 impl aylis::prelude::PropEnum for DataRepeaterStyle {
+    const NAMES: &'static [&'static str] = &[""];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum DateTimeEditStyle {
+    #[default]
+    Default,
+}
+
+impl aylis::prelude::PropEnum for DateTimeEditStyle {
     const NAMES: &'static [&'static str] = &[""];
     fn from_index(index: usize) -> Option<Self> {
         [Self::Default].get(index).copied()
@@ -145,13 +180,16 @@ pub enum FormName {
     FraRegua,
     FraPtz,
     FraPosicoes,
-    FraWeb,
+    FraEventos,
+    FraCamerasServ,
+    FraCameraServ,
+    FraDeteccao,
 }
 
 impl aylis::prelude::PropEnum for FormName {
-    const NAMES: &'static [&'static str] = &["", "frmPrincipal", "fraInicio", "fraServidores", "fraServidor", "fraParametros", "fraCameras", "fraCamera", "fraDias", "fraPlayer", "fraRegua", "fraPtz", "fraPosicoes", "fraWeb"];
+    const NAMES: &'static [&'static str] = &["", "frmPrincipal", "fraInicio", "fraServidores", "fraServidor", "fraParametros", "fraCameras", "fraCamera", "fraDias", "fraPlayer", "fraRegua", "fraPtz", "fraPosicoes", "fraEventos", "fraCamerasServ", "fraCameraServ", "fraDeteccao"];
     fn from_index(index: usize) -> Option<Self> {
-        [Self::Default, Self::FrmPrincipal, Self::FraInicio, Self::FraServidores, Self::FraServidor, Self::FraParametros, Self::FraCameras, Self::FraCamera, Self::FraDias, Self::FraPlayer, Self::FraRegua, Self::FraPtz, Self::FraPosicoes, Self::FraWeb].get(index).copied()
+        [Self::Default, Self::FrmPrincipal, Self::FraInicio, Self::FraServidores, Self::FraServidor, Self::FraParametros, Self::FraCameras, Self::FraCamera, Self::FraDias, Self::FraPlayer, Self::FraRegua, Self::FraPtz, Self::FraPosicoes, Self::FraEventos, Self::FraCamerasServ, Self::FraCameraServ, Self::FraDeteccao].get(index).copied()
     }
     fn index(self) -> usize {
         self as usize
@@ -374,6 +412,23 @@ impl aylis::prelude::PropEnum for ScrollBoxStyle {
 
 /// Os valores de um enum do acesso tipado.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum SegmentedControlStyle {
+    #[default]
+    Default,
+}
+
+impl aylis::prelude::PropEnum for SegmentedControlStyle {
+    const NAMES: &'static [&'static str] = &[""];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum SwitchStyle {
     #[default]
     Default,
@@ -445,12 +500,12 @@ impl aylis::prelude::PropEnum for ThemeName {
 
 /// Os valores de um enum do acesso tipado.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum WebViewStyle {
+pub enum TrackBarStyle {
     #[default]
     Default,
 }
 
-impl aylis::prelude::PropEnum for WebViewStyle {
+impl aylis::prelude::PropEnum for TrackBarStyle {
     const NAMES: &'static [&'static str] = &[""];
     fn from_index(index: usize) -> Option<Self> {
         [Self::Default].get(index).copied()
@@ -629,8 +684,10 @@ impl Default for MasterField {
 include!("components/classes/AudioOutput.rs");
 include!("components/classes/Button.rs");
 include!("components/classes/ClientDataSet.rs");
+include!("components/classes/ComboBox.rs");
 include!("components/classes/DataRepeater.rs");
 include!("components/classes/DataSource.rs");
+include!("components/classes/DateTimeEdit.rs");
 include!("components/classes/Divider.rs");
 include!("components/classes/Edit.rs");
 include!("components/classes/EventInterceptor.rs");
@@ -647,9 +704,10 @@ include!("components/classes/Panel.rs");
 include!("components/classes/Popover.rs");
 include!("components/classes/ProgressBar.rs");
 include!("components/classes/ScrollBox.rs");
+include!("components/classes/SegmentedControl.rs");
 include!("components/classes/Switch.rs");
 include!("components/classes/Timer.rs");
-include!("components/classes/WebView.rs");
+include!("components/classes/TrackBar.rs");
 include!("components/forms/principal.rs");
 include!("components/forms/frainicio.rs");
 include!("components/forms/fraservidores.rs");
@@ -662,4 +720,7 @@ include!("components/forms/fraplayer.rs");
 include!("components/forms/fraregua.rs");
 include!("components/forms/fraptz.rs");
 include!("components/forms/fraposicoes.rs");
-include!("components/forms/fraweb.rs");
+include!("components/forms/fraeventos.rs");
+include!("components/forms/fracamerasserv.rs");
+include!("components/forms/fracameraserv.rs");
+include!("components/forms/fradeteccao.rs");

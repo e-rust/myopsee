@@ -1,0 +1,317 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "fraCameraServ",
+    "caption": "fraCameraServ",
+    "width": 900,
+    "height": 700,
+    "fill": "sup",
+    "on_resize": "fraCameraServ_resize",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlTopo",
+        "fill": "sup",
+        "radius": 0,
+        "height": 64,
+        "align": "top",
+        "padding": [4, 12],
+        "children": [
+          {
+            "class": "Button",
+            "name": "btnVoltar",
+            "icon": "vms-voltar",
+            "icon_size": 24,
+            "width": 40,
+            "height": 40,
+            "align": "left",
+            "margins": [0, 4],
+            "style": "icon",
+            "text_color": "text",
+            "hint": "Voltar",
+            "on_click": "btnVoltar_click"
+          },
+          {
+            "class": "Button",
+            "name": "btnSalvar",
+            "text": "Salvar",
+            "width": 97,
+            "height": 40,
+            "align": "right",
+            "margins": [0, 0, 8, 0],
+            "auto_size": true,
+            "on_click": "btnSalvar_click"
+          },
+          {
+            "class": "Label",
+            "name": "lblTitulo",
+            "text": "Câmera",
+            "align": "client",
+            "margins": [4, 0],
+            "font_size": 22
+          }
+        ]
+      },
+      {
+        "class": "ScrollBox",
+        "name": "sbForm",
+        "align": "client",
+        "padding": [12, 4, 12, 88],
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblAviso",
+            "text": "Ao salvar, a captura desta câmera é reiniciada em alguns segundos. As outras câmeras não são afetadas.",
+            "wrap": true,
+            "color": "text_muted",
+            "align": "top",
+            "margins": [0, 0, 0, 16],
+            "auto_size": true
+          },
+          {
+            "class": "Edit",
+            "name": "edtNome",
+            "label": "Nome",
+            "height": 56,
+            "align": "top",
+            "margins": [0, 0, 0, 20],
+            "style": "filled",
+            "font_size": 16
+          },
+          {
+            "class": "Label",
+            "name": "lblNomeAjuda",
+            "text": "Vira o nome da pasta em disco e da rota RTSP. Não pode ser alterado depois.",
+            "wrap": true,
+            "color": "text_muted",
+            "height": 17,
+            "align": "top",
+            "margins": [16, -16, 0, 12],
+            "auto_size": true,
+            "font_size": 12
+          },
+          {
+            "class": "Switch",
+            "name": "swAtiva",
+            "text": "habilitada",
+            "checked": true,
+            "height": 40,
+            "align": "top"
+          },
+          {
+            "class": "Switch",
+            "name": "swAudio",
+            "text": "gravar áudio",
+            "checked": true,
+            "height": 40,
+            "align": "top",
+            "margins": [0, 0, 0, 12]
+          },
+          {
+            "class": "Edit",
+            "name": "edtPtz",
+            "label": "Endereço do PTZ",
+            "height": 56,
+            "align": "top",
+            "margins": [0, 0, 0, 8],
+            "style": "filled",
+            "font_size": 16
+          },
+          {
+            "class": "Layout",
+            "name": "layProcurar",
+            "height": 40,
+            "align": "top",
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnProcurar",
+                "text": "Procurar",
+                "height": 40,
+                "align": "left",
+                "auto_size": true,
+                "style": "tonal",
+                "on_click": "btnProcurar_click"
+              }
+            ]
+          },
+          {
+            "class": "Label",
+            "name": "lblPtzAjuda",
+            "text": "192.168.0.10:5000 — onde a câmera atende ONVIF. Ou dvrip://192.168.0.10:34567, e aí o servidor abre uma conexão só para o comando (dá PTZ a uma câmera que grava por RTSP). Deixe vazio se ela não se move, ou se ela já grava por dvrip. Procurar testa as portas comuns de ONVIF a partir do servidor.",
+            "wrap": true,
+            "color": "text_muted",
+            "height": 48,
+            "align": "top",
+            "margins": [0, 8, 0, 0],
+            "auto_size": true,
+            "font_size": 12
+          },
+          {
+            "class": "Label",
+            "name": "lblCaminhos",
+            "text": "Caminhos até a câmera",
+            "color": "text_muted",
+            "height": 17,
+            "align": "top",
+            "margins": [0, 20, 0, 2],
+            "auto_size": true,
+            "font_size": 12,
+            "font_weight": "semibold"
+          },
+          {
+            "class": "Label",
+            "name": "lblCaminhosAjuda",
+            "text": "Em ordem de preferência. Quem conecta testa qual responde.",
+            "wrap": true,
+            "color": "text_muted",
+            "height": 17,
+            "align": "top",
+            "margins": [0, 0, 0, 8],
+            "auto_size": true,
+            "font_size": 12
+          },
+          {
+            "class": "DataRepeater",
+            "name": "drRotas",
+            "data_source": "dsRotas",
+            "item_height": 296,
+            "on_bind": "drRotas_bind",
+            "height": 296,
+            "align": "top",
+            "children": [
+              {
+                "class": "Panel",
+                "name": "pnlRota",
+                "height": 288,
+                "margins": [0, 0, 0, 8],
+                "padding": [12, 4],
+                "style": "rota",
+                "children": [
+                  {
+                    "class": "Layout",
+                    "name": "layRotaTopo",
+                    "height": 32,
+                    "align": "top",
+                    "children": [
+                      {
+                        "class": "Button",
+                        "name": "btnRemoverRota",
+                        "text": "remover",
+                        "width": 88,
+                        "align": "right",
+                        "auto_size": true,
+                        "style": "outline",
+                        "on_click": "btnRemoverRota_click"
+                      },
+                      {
+                        "class": "Label",
+                        "name": "lblRotaTitulo",
+                        "text": "preferido",
+                        "align": "client",
+                        "font_size": 13,
+                        "font_weight": "semibold"
+                      }
+                    ]
+                  },
+                  {
+                    "class": "Edit",
+                    "name": "edtRotaUrl",
+                    "placeholder": "rtsp://192.168.0.10:554/onvif1  ou  dvrip://ip:34567/main",
+                    "on_change": "edtRotaUrl_change",
+                    "height": 40,
+                    "align": "top",
+                    "margins": [0, 8, 0, 0]
+                  },
+                  {
+                    "class": "Edit",
+                    "name": "edtRotaUsuario",
+                    "placeholder": "Usuário",
+                    "on_change": "edtRotaUsuario_change",
+                    "height": 40,
+                    "align": "top",
+                    "margins": [0, 8, 0, 0]
+                  },
+                  {
+                    "class": "Edit",
+                    "name": "edtRotaSenha",
+                    "placeholder": "Senha",
+                    "password": true,
+                    "on_change": "edtRotaSenha_change",
+                    "height": 40,
+                    "align": "top",
+                    "margins": [0, 8, 0, 0]
+                  },
+                  {
+                    "class": "Edit",
+                    "name": "edtRotaTransporte",
+                    "placeholder": "tcp,udp",
+                    "on_change": "edtRotaTransporte_change",
+                    "height": 40,
+                    "align": "top",
+                    "margins": [0, 8, 0, 0]
+                  },
+                  {
+                    "class": "Label",
+                    "name": "lblRotaAjuda",
+                    "text": "transporte: tcp, udp, ou tcp,udp para tentar nessa ordem",
+                    "color": "text_muted",
+                    "align": "top",
+                    "margins": [0, 4, 0, 0],
+                    "font_size": 12
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "class": "Layout",
+            "name": "layNovaRota",
+            "height": 40,
+            "align": "top",
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnNovaRota",
+                "text": "+ caminho",
+                "width": 104,
+                "height": 40,
+                "align": "left",
+                "auto_size": true,
+                "style": "tonal",
+                "on_click": "btnNovaRota_click"
+              }
+            ]
+          },
+          {
+            "class": "Label",
+            "name": "lblMsg",
+            "wrap": true,
+            "color": "text",
+            "height": 0,
+            "align": "top",
+            "margins": [0, 16, 0, 0],
+            "auto_size": true
+          }
+        ]
+      },
+      {
+        "class": "ClientDataSet",
+        "name": "cdsRotas",
+        "children": [
+          {
+            "class": "Field",
+            "name": "fldRotaUrl",
+            "field_name": "url"
+          }
+        ]
+      },
+      {
+        "class": "DataSource",
+        "name": "dsRotas",
+        "data_set": "cdsRotas"
+      }
+    ]
+  }
+}

@@ -1,10 +1,9 @@
 [package]
 name = "vms-core"
-description = "O que o Myopsee e o vmsserver compartilham: formato .vms, protocolos de câmera, HTTP, sessão e a interface web"
+description = "O que o Myopsee e o vmsserver compartilham: formato .vms, protocolos de câmera, HTTP, sessão e o log"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-build = "build.rs"
 
 [lib]
 name = "vms_core"

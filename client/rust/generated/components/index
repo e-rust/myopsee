@@ -10,5 +10,8 @@ fraPlayer
 fraRegua
 fraPtz
 fraPosicoes
-fraWeb
+fraEventos
+fraCamerasServ
+fraCameraServ
+fraDeteccao
 theme themes/myopsee.json 1795992056631251500 3934

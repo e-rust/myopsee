@@ -21,7 +21,7 @@ path = "src/main.rs"
 # O aylis fica nesta pasta (a da instalação da IDE). As features (dados, mídia...) são
 # as que os forms usam; a IDE atualiza a lista a cada "Gerar código".
 [dependencies]
-aylis = { path = "../.aylis/sdk/crates/aylis", default-features = false, features = ["data", "dbcontrols", "media", "webview"] }
+aylis = { path = "../.aylis/sdk/crates/aylis", default-features = false, features = ["data", "dbcontrols", "media"] }
 # O núcleo (cadastro, servidores, ao vivo, o roteador) e o formato .vms com o
 # decodificador de vídeo.
 myopsee = { path = "../core" }

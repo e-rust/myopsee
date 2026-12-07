@@ -23,7 +23,7 @@ use vms_core::ptz_api::{OnvifCache, PtzApi};
 
 use crate::analytics::probe::MotionProbe;
 use crate::analytics::EventSource;
-use crate::auth::{Acesso, Autenticador, SESSAO_PADRAO_HORAS};
+use crate::auth::{Acesso, Autenticador};
 use crate::config::ApiConfig;
 use crate::db::Db;
 use crate::index_cache::IndexCache;
@@ -68,9 +68,9 @@ pub struct ApiRouter {
     previas: Mutex<std::collections::HashMap<String, (usize, Vec<u8>)>>,
 }
 
-/// Rotas que respondem sem credencial: a tela de entrada e o que ela usa.
+/// Rotas que respondem sem credencial: o app pergunta se o servidor tem senha.
 fn rota_aberta(path: &str) -> bool {
-    ["/ui/login", "/ui/ui.css", "/api/auth/status", "/api/auth/login", "/favicon.svg", "/favicon.ico"].iter().any(|r| r.eq_ignore_ascii_case(path))
+    path.eq_ignore_ascii_case("/api/auth/status")
 }
 
 impl ApiRouter {
@@ -163,11 +163,11 @@ impl ApiRouter {
         let Some(db) = self.db() else {
             // Sem banco não se sabe se há senha: o lado seguro é "só o próprio
             // computador entra".
-            self.auth.configurar(true, "admin", "", SESSAO_PADRAO_HORAS);
+            self.auth.configurar(true, "admin", "");
             return;
         };
         let s = crate::config::Settings::load(db);
-        self.auth.configurar(s.str("auth.enabled", "1").trim() != "0", &s.str("auth.user", "admin"), &s.str("auth.hash", ""), s.int("auth.sessionHours", SESSAO_PADRAO_HORAS as i64).max(1) as u64);
+        self.auth.configurar(s.str("auth.enabled", "1").trim() != "0", &s.str("auth.user", "admin"), &s.str("auth.hash", ""));
     }
 
     fn gate(&self, req: &Request) -> Option<Response> {
@@ -178,7 +178,7 @@ impl ApiRouter {
         if rota_aberta(&req.path) {
             return None;
         }
-        let mut a = self.auth.avaliar(req.header("Authorization").unwrap_or(""), req.header("Cookie").unwrap_or(""));
+        let mut a = self.auth.avaliar(req.header("Authorization").unwrap_or(""));
         if a == Acesso::SemSenhaDefinida && req.is_loopback() {
             a = Acesso::Liberado;
         }
@@ -186,32 +186,11 @@ impl ApiRouter {
             Acesso::Liberado => None,
             Acesso::SemSenhaDefinida => Some(Response::error(
                 503,
-                "este servidor ainda nao tem senha definida; abra-o no proprio computador (http://localhost:8554) e defina uma em /ui/login",
+                "este servidor ainda nao tem senha definida; defina uma pelo app Myopsee no proprio computador do servidor (Parametros, Senha do servidor)",
             )),
-            _ if req.path == "/" || req.path.to_ascii_lowercase().starts_with("/ui/") => Some(Response::text(302, "text/plain; charset=utf-8", "entre primeiro").with_header("Location", "/ui/login")),
             // Sem WWW-Authenticate: o navegador abriria o diálogo dele.
             _ => Some(Response::error(401, "nao autenticado")),
         }
-    }
-
-    fn ui(&self, path: &str) -> Option<Response> {
-        let name = match path.to_ascii_lowercase().as_str() {
-            "/" | "/ui/" | "/ui/app" => "app-ui.html",
-            "/ui/login" => "login-ui.html",
-            "/ui/motion" => "motion-ui.html",
-            "/ui/events" => "events-ui.html",
-            "/ui/player" => "player-ui.html",
-            "/ui/cameras" => "cameras-ui.html",
-            "/ui/ui.css" => "ui.css",
-            "/ui/vmsreader.js" => "vmsreader.js",
-            "/ui/player.js" => "player.js",
-            "/favicon.svg" | "/favicon.ico" => {
-                let r = vms_core::ui::response("favicon.svg");
-                return Some(if r.status == 200 { Response { headers: vec![("Cache-Control".into(), "public, max-age=86400".into())], ..r } } else { r });
-            }
-            _ => return None,
-        };
-        Some(vms_core::ui::response(name))
     }
 
     fn route(&self, req: &Request) -> Response {
@@ -225,13 +204,8 @@ impl ApiRouter {
         let m = req.method.as_str();
         match path.as_str() {
             "/api/auth/status" => return self.auth_status(req),
-            "/api/auth/login" => return self.login(req),
-            "/api/auth/logout" => return self.logout(req),
             "/api/auth/password" => return self.definir_senha(req),
             _ => {}
-        }
-        if let Some(r) = self.ui(&path) {
-            return r;
         }
         match path.as_str() {
             "/api/sql" if m == "GET" || m == "POST" => return self.sql(req),
@@ -335,14 +309,13 @@ pub(crate) mod tests {
         let mut fora = Request::new("GET", "/api/cameras");
         fora.peer = Some("10.0.0.9:5000".parse().unwrap());
         assert_eq!(r.handle(&fora).status, 503);
-        // A tela de entrada abre para qualquer um.
-        let mut l = Request::new("GET", "/ui/login");
+        // O estado da senha responde para qualquer um: o app pergunta antes de entrar.
+        let mut l = Request::new("GET", "/api/auth/status");
         l.peer = fora.peer;
         assert_eq!(r.handle(&l).status, 200);
-        let p = r.handle(&local("GET", "/"));
-        assert_eq!(p.status, 200);
-        assert_eq!(p.header("Cache-Control"), Some("no-store"));
-        assert_eq!(r.handle(&local("GET", "/favicon.ico")).header("Cache-Control"), Some("public, max-age=86400"));
+        // A interface web saiu.
+        assert_eq!(r.handle(&local("GET", "/")).status, 404);
+        assert_eq!(r.handle(&local("GET", "/ui/app")).status, 404);
         assert_eq!(r.handle(&local("POST", "/api/cameras")).status, 405);
         assert_eq!(r.handle(&local("GET", "/api/nada")).status, 404);
     }

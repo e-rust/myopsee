@@ -1,107 +1,47 @@
 
-/// Um WebView de um form.
+/// Um SegmentedControl de um form.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct WebView {
+pub struct SegmentedControl {
     pub id: ComponentId,
 }
 
-impl Handle for WebView {
+impl Handle for SegmentedControl {
     fn id(&self) -> ComponentId {
         self.id
     }
 }
 
-/// Quem disparou um handler tipado (`sender: WebView`): só um WebView.
-impl aylis::prelude::FromSender for WebView {
+/// Quem disparou um handler tipado (`sender: SegmentedControl`): só um SegmentedControl.
+impl aylis::prelude::FromSender for SegmentedControl {
     fn from_sender(ui: &Ui, id: ComponentId) -> Option<Self> {
-        (ui.class_name(id) == Some("WebView")).then_some(Self { id })
+        (ui.class_name(id) == Some("SegmentedControl")).then_some(Self { id })
     }
 }
 
-impl WebView {
-    pub fn url(self, ui: &Ui) -> String {
-        handles::text(ui, handles::read(ui, self.id, "url"))
+impl SegmentedControl {
+    pub fn items(self, ui: &Ui) -> String {
+        handles::text(ui, handles::read(ui, self.id, "items"))
     }
-    pub fn set_url(self, ui: &mut Ui, value: impl Into<String>) {
-        handles::write(ui, self.id, "url", Into::<String>::into(value))
+    pub fn set_items(self, ui: &mut Ui, value: impl Into<String>) {
+        handles::write(ui, self.id, "items", Into::<String>::into(value))
     }
-    pub fn html(self, ui: &Ui) -> String {
-        handles::text(ui, handles::read(ui, self.id, "html"))
+    pub fn icons(self, ui: &Ui) -> String {
+        handles::text(ui, handles::read(ui, self.id, "icons"))
     }
-    pub fn set_html(self, ui: &mut Ui, value: impl Into<String>) {
-        handles::write(ui, self.id, "html", Into::<String>::into(value))
+    pub fn set_icons(self, ui: &mut Ui, value: impl Into<String>) {
+        handles::write(ui, self.id, "icons", Into::<String>::into(value))
     }
-    pub fn allowed_origins(self, ui: &Ui) -> String {
-        handles::text(ui, handles::read(ui, self.id, "allowed_origins"))
+    pub fn item_index(self, ui: &Ui) -> i64 {
+        handles::read(ui, self.id, "item_index").and_then(|v| v.to_i64().ok()).unwrap_or_default()
     }
-    pub fn set_allowed_origins(self, ui: &mut Ui, value: impl Into<String>) {
-        handles::write(ui, self.id, "allowed_origins", Into::<String>::into(value))
+    pub fn set_item_index(self, ui: &mut Ui, value: i64) {
+        handles::write(ui, self.id, "item_index", value)
     }
-    pub fn allowed_navigation(self, ui: &Ui) -> String {
-        handles::text(ui, handles::read(ui, self.id, "allowed_navigation"))
+    pub fn on_change(self, ui: &Ui) -> String {
+        handles::text(ui, handles::read(ui, self.id, "on_change"))
     }
-    pub fn set_allowed_navigation(self, ui: &mut Ui, value: impl Into<String>) {
-        handles::write(ui, self.id, "allowed_navigation", Into::<String>::into(value))
-    }
-    pub fn skeleton(self, ui: &Ui) -> bool {
-        handles::read(ui, self.id, "skeleton").and_then(|v| v.to_bool().ok()).unwrap_or_default()
-    }
-    pub fn set_skeleton(self, ui: &mut Ui, value: bool) {
-        handles::write(ui, self.id, "skeleton", value)
-    }
-    pub fn background_color(self, ui: &Ui) -> aylis::prelude::Color {
-        handles::read(ui, self.id, "background_color").and_then(|v| v.to_color().ok()).unwrap_or_default()
-    }
-    pub fn set_background_color(self, ui: &mut Ui, value: impl Into<handles::ColorRef>) {
-        handles::write(ui, self.id, "background_color", Into::<handles::ColorRef>::into(value))
-    }
-    pub fn data_dir(self, ui: &Ui) -> String {
-        handles::text(ui, handles::read(ui, self.id, "data_dir"))
-    }
-    pub fn set_data_dir(self, ui: &mut Ui, value: impl Into<String>) {
-        handles::write(ui, self.id, "data_dir", Into::<String>::into(value))
-    }
-    pub fn browser_args(self, ui: &Ui) -> String {
-        handles::text(ui, handles::read(ui, self.id, "browser_args"))
-    }
-    pub fn set_browser_args(self, ui: &mut Ui, value: impl Into<String>) {
-        handles::write(ui, self.id, "browser_args", Into::<String>::into(value))
-    }
-    pub fn sandbox(self, ui: &Ui) -> String {
-        handles::text(ui, handles::read(ui, self.id, "sandbox"))
-    }
-    pub fn set_sandbox(self, ui: &mut Ui, value: impl Into<String>) {
-        handles::write(ui, self.id, "sandbox", Into::<String>::into(value))
-    }
-    pub fn on_load(self, ui: &Ui) -> String {
-        handles::text(ui, handles::read(ui, self.id, "on_load"))
-    }
-    pub fn set_on_load(self, ui: &mut Ui, value: impl Into<String>) {
-        handles::write(ui, self.id, "on_load", Into::<String>::into(value))
-    }
-    pub fn on_navigate(self, ui: &Ui) -> String {
-        handles::text(ui, handles::read(ui, self.id, "on_navigate"))
-    }
-    pub fn set_on_navigate(self, ui: &mut Ui, value: impl Into<String>) {
-        handles::write(ui, self.id, "on_navigate", Into::<String>::into(value))
-    }
-    pub fn on_blocked(self, ui: &Ui) -> String {
-        handles::text(ui, handles::read(ui, self.id, "on_blocked"))
-    }
-    pub fn set_on_blocked(self, ui: &mut Ui, value: impl Into<String>) {
-        handles::write(ui, self.id, "on_blocked", Into::<String>::into(value))
-    }
-    pub fn on_message(self, ui: &Ui) -> String {
-        handles::text(ui, handles::read(ui, self.id, "on_message"))
-    }
-    pub fn set_on_message(self, ui: &mut Ui, value: impl Into<String>) {
-        handles::write(ui, self.id, "on_message", Into::<String>::into(value))
-    }
-    pub fn message_url(self, ui: &Ui) -> String {
-        handles::text(ui, handles::read(ui, self.id, "message_url"))
-    }
-    pub fn set_message_url(self, ui: &mut Ui, value: impl Into<String>) {
-        handles::write(ui, self.id, "message_url", Into::<String>::into(value))
+    pub fn set_on_change(self, ui: &mut Ui, value: impl Into<String>) {
+        handles::write(ui, self.id, "on_change", Into::<String>::into(value))
     }
     pub fn left(self, ui: &Ui) -> f64 {
         handles::read(ui, self.id, "left").and_then(|v| v.to_f64().ok()).unwrap_or_default()
@@ -391,10 +331,10 @@ impl WebView {
     pub fn set_shadow(self, ui: &mut Ui, value: Option<aylis::prelude::Shadow>) {
         handles::write(ui, self.id, "shadow", handles::shadow_value(value))
     }
-    pub fn style(self, ui: &Ui) -> WebViewStyle {
-        handles::read_enum::<WebViewStyle>(ui, self.id, "style")
+    pub fn style(self, ui: &Ui) -> SegmentedControlStyle {
+        handles::read_enum::<SegmentedControlStyle>(ui, self.id, "style")
     }
-    pub fn set_style(self, ui: &mut Ui, value: WebViewStyle) {
+    pub fn set_style(self, ui: &mut Ui, value: SegmentedControlStyle) {
         handles::write(ui, self.id, "style", PropValue::enum_value(value))
     }
     pub fn theme(self, ui: &Ui) -> ThemeName {
@@ -660,6 +600,9 @@ impl WebView {
     }
     pub fn set_on_files_drop(self, ui: &mut Ui, value: impl Into<String>) {
         handles::write(ui, self.id, "on_files_drop", Into::<String>::into(value))
+    }
+    pub fn set_focus(self, ui: &mut Ui) -> bool {
+        ui.set_focus(self.id)
     }
     pub fn content_height(self, ui: &mut Ui, width: f64) -> Result<f64, String> {
         let v = handles::try_call(ui, self.id, "content_height", &[width.into()])?;

@@ -1,5 +1,5 @@
-//! O ENSAIO da página `/ui/motion`: reprocessa um trecho com os parâmetros do
-//! pedido e devolve o score de cada quadro, sem gravar nada. O banco só guarda
+//! O ENSAIO da tela de detecção do app: reprocessa um trecho com os parâmetros
+//! do pedido e devolve o score de cada quadro, sem gravar nada. O banco só guarda
 //! o pico do que passou do limiar; daqui se vê também o que o limiar comeu.
 
 use std::sync::Arc;
@@ -72,11 +72,20 @@ impl MotionProbe {
             res.samples.push(MotionSample { ms, score: r.score, moved: r.moved, scene_changed: r.scene_changed, bbox: r.bbox });
         };
         if let Some(w) = &self.walk {
-            match w.walk(camera, p.from_ms, to, step, FRAME_MAX_W, FRAME_MAX_W) {
+            // Começa antes do pedido para o detector passar o aquecimento (aprender o
+            // ruído de cada célula) fora da janela; sem gravação lá atrás, começa nela.
+            let antes = p.from_ms - step * super::motion::AQUECIMENTO as i64;
+            let pass = w.walk(camera, antes, to, step, FRAME_MAX_W, FRAME_MAX_W).filter(|_| crate::thumbs::file_at(&w.cache, camera, antes).is_some());
+            match pass.or_else(|| w.walk(camera, p.from_ms, to, step, FRAME_MAX_W, FRAME_MAX_W)) {
                 Some(mut pass) => {
                     while res.samples.len() < max {
                         let Some((img, ms)) = pass.next_frame() else { break };
-                        if img.is_valid() {
+                        if !img.is_valid() {
+                            continue;
+                        }
+                        if ms < p.from_ms {
+                            motion.feed(ms, &img);
+                        } else {
                             push(&mut res, &mut motion, ms, &img);
                         }
                     }

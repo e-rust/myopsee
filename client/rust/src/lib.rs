@@ -78,10 +78,10 @@ pub mod nucleo {
     use std::sync::{Arc, OnceLock};
 
     use aylis::prelude::{ComponentId, Ui};
-    use myopsee::app::{App, AppDeps, NoWindow};
+    use myopsee::app::{App, AppDeps};
     use vms_core::clock::{Clock, SystemClock};
     use vms_core::http::{Handler, Request, Response};
-    use vms_core::log::{ConsoleLogger, MemoryLogger, SharedLogger, TeeLogger};
+    use vms_core::log::{ConsoleLogger, SharedLogger};
 
     static APP: OnceLock<Arc<App>> = OnceLock::new();
 
@@ -93,22 +93,19 @@ pub mod nucleo {
     /// O roteador do app, criado na primeira vez.
     pub fn app() -> &'static Arc<App> {
         APP.get_or_init(|| {
-            let memo = Arc::new(MemoryLogger::new(2000));
-            let log: SharedLogger = if cfg!(debug_assertions) { Arc::new(TeeLogger(vec![memo.clone(), Arc::new(ConsoleLogger)])) } else { memo.clone() };
+            let log: SharedLogger = if cfg!(debug_assertions) { Arc::new(ConsoleLogger) } else { vms_core::log::null() };
             let clock: Arc<dyn Clock> = Arc::new(SystemClock);
             let dir = pasta();
             log.info("main", &format!("cadastro em {}", dir.display()));
             App::new(AppDeps {
                 dir,
                 log: log.clone(),
-                memo,
                 clock: clock.clone(),
                 #[cfg(windows)]
                 upstream: Arc::new(myopsee::upstream::WinHttp),
                 #[cfg(not(windows))]
                 upstream: Arc::new(myopsee::upstream::UreqHttp),
                 starter: myopsee::live::default_starter(log, clock),
-                window: Arc::new(NoWindow),
             })
         })
     }
@@ -394,83 +391,6 @@ pub mod linhas {
         if let Some(id) = peca(ui, lista, i, nome) {
             let _ = ui.set_prop(id, prop, valor.into());
         }
-    }
-}
-
-// =====================================================================================
-// As páginas do servidor (eventos, detecção, câmeras do servidor) no WebView.
-//
-// Elas são as mesmas que o vmsserver serve, e falam com `/api/...` pelo próprio
-// endereço: aqui quem atende é o roteador do app, num servidor só de 127.0.0.1. A porta
-// é aleatória e pede um segredo: a primeira navegação leva `t=` e ganha um cookie, e
-// qualquer outro processo da máquina, sem o segredo, recebe 403.
-
-pub mod paginas {
-    use std::sync::{Arc, OnceLock};
-
-    use vms_core::http::{Handler, Request, Response, Server};
-
-    struct Porteiro {
-        segredo: String,
-        origem: OnceLock<String>,
-    }
-
-    const COOKIE: &str = "myopsee";
-
-    impl Handler for Porteiro {
-        fn handle(&self, req: &Request) -> Response {
-            // Origem de outro site: nunca.
-            if let (Some(o), Some(nossa)) = (req.header("Origin"), self.origem.get()) {
-                if !o.is_empty() && o != nossa {
-                    return Response::error(403, "origem recusada");
-                }
-            }
-            if req.param("t") == self.segredo {
-                let resto: Vec<&str> = req.query.split('&').filter(|p| !p.starts_with("t=")).collect();
-                let destino = if resto.is_empty() { req.path.clone() } else { format!("{}?{}", req.path, resto.join("&")) };
-                return Response::empty(302)
-                    .with_header("Location", &destino)
-                    .with_header("Set-Cookie", &format!("{COOKIE}={}; Path=/; HttpOnly; SameSite=Strict", self.segredo));
-            }
-            let tem = req.header("Cookie").is_some_and(|c| c.split(';').any(|p| p.trim() == format!("{COOKIE}={}", self.segredo)));
-            if !tem {
-                return Response::error(403, "sem permissão");
-            }
-            crate::nucleo::app().handle(req)
-        }
-    }
-
-    struct Pagina {
-        _servidor: Server,
-        porta: u16,
-        segredo: String,
-    }
-
-    static PAGINA: OnceLock<Option<Pagina>> = OnceLock::new();
-
-    fn segredo() -> String {
-        use std::hash::{BuildHasher, Hasher};
-        let mut s = String::new();
-        for _ in 0..4 {
-            let mut h = std::collections::hash_map::RandomState::new().build_hasher();
-            h.write_u128(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos());
-            s.push_str(&format!("{:016x}", h.finish()));
-        }
-        s
-    }
-
-    /// O endereço da página `caminho` (`/ui/events?camera=...`), com o segredo.
-    pub fn url(caminho: &str) -> Option<String> {
-        let p = PAGINA
-            .get_or_init(|| {
-                let porteiro = Arc::new(Porteiro { segredo: segredo(), origem: OnceLock::new() });
-                let s = Server::start("127.0.0.1:0", porteiro.clone()).ok()?;
-                let porta = s.addr().port();
-                let _ = porteiro.origem.set(format!("http://127.0.0.1:{porta}"));
-                Some(Pagina { porta, segredo: porteiro.segredo.clone(), _servidor: s })
-            })
-            .as_ref()?;
-        Some(format!("http://127.0.0.1:{}{caminho}{}t={}", p.porta, if caminho.contains('?') { "&" } else { "?" }, p.segredo))
     }
 }
 
@@ -1123,14 +1043,16 @@ pub mod motor {
 // quem fala com a câmera).
 
 pub mod fala {
-    use std::time::Instant;
-
     use aylis::media::capture::AudioInput;
+
+    /// 48 kHz estéreo → 8 kHz mono: 6 quadros de 2 canais por amostra.
+    const GRUPO: usize = 12;
 
     pub struct Microfone {
         entrada: AudioInput,
         tap: aylis::media::Tap,
-        ultimo: Instant,
+        /// O começo de um grupo que ainda não completou (fica para a próxima vez).
+        resto: Vec<f32>,
         pendente: Vec<i16>,
     }
 
@@ -1138,26 +1060,28 @@ pub mod fala {
         pub fn abrir() -> Result<Microfone, String> {
             let entrada = AudioInput::open("")?;
             let tap = entrada.tap();
-            Ok(Microfone { entrada, tap, ultimo: Instant::now(), pendente: Vec::new() })
+            Ok(Microfone { entrada, tap, resto: Vec::new(), pendente: Vec::new() })
         }
 
-        /// O que chegou desde a última vez (o ponto de escuta é 48 kHz estéreo), em 8 kHz
-        /// mono pela média de cada grupo de 6.
+        /// Tudo o que o microfone já entregou (o ponto de escuta é 48 kHz estéreo), em 8 kHz
+        /// mono pela média de cada grupo de 6 quadros. Pelo que CHEGOU, e não pelo relógio:
+        /// o `take` completa com silêncio o que ainda não veio, e o microfone entrega aos
+        /// blocos e no relógio dele — pedir pelo tempo decorrido punha um buraco de silêncio
+        /// a cada envio (o áudio picotado na câmera).
         pub fn captar(&mut self) {
-            let agora = Instant::now();
-            let quadros = ((agora - self.ultimo).as_secs_f64() * 48_000.0) as usize;
-            self.ultimo = agora;
-            if quadros == 0 {
+            let _ = &self.entrada;
+            let mut buf = Vec::new();
+            self.tap.drain(&mut buf);
+            if buf.is_empty() {
                 return;
             }
-            let mut buf = Vec::new();
-            self.tap.take(quadros, &mut buf);
-            let _ = &self.entrada;
-            for grupo in buf.chunks(12) {
-                let s: f32 = grupo.iter().sum::<f32>() / grupo.len().max(1) as f32;
-                let v = s.clamp(-1.0, 1.0);
+            self.resto.extend_from_slice(&buf);
+            let inteiros = self.resto.len() / GRUPO * GRUPO;
+            for grupo in self.resto[..inteiros].chunks_exact(GRUPO) {
+                let v = (grupo.iter().sum::<f32>() / GRUPO as f32).clamp(-1.0, 1.0);
                 self.pendente.push(if v < 0.0 { (v * 32768.0) as i16 } else { (v * 32767.0) as i16 });
             }
+            self.resto.drain(..inteiros);
         }
 
         /// O PCM juntado (16 bits LE), no máximo o último segundo.

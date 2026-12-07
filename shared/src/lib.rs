@@ -38,7 +38,6 @@ pub mod sink;
 pub mod stop;
 pub mod supervisor;
 pub mod testutil;
-pub mod ui;
 pub mod vms;
 
 pub use error::{Error, Result};

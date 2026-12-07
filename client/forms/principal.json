@@ -71,8 +71,29 @@
       },
       {
         "class": "Frame",
-        "name": "frWeb",
-        "form": "fraWeb",
+        "name": "frEventos",
+        "form": "fraEventos",
+        "align": "client",
+        "visible": false
+      },
+      {
+        "class": "Frame",
+        "name": "frCamerasServ",
+        "form": "fraCamerasServ",
+        "align": "client",
+        "visible": false
+      },
+      {
+        "class": "Frame",
+        "name": "frCameraServ",
+        "form": "fraCameraServ",
+        "align": "client",
+        "visible": false
+      },
+      {
+        "class": "Frame",
+        "name": "frDeteccao",
+        "form": "fraDeteccao",
         "align": "client",
         "visible": false
       },

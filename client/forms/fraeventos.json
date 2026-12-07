@@ -1,0 +1,178 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "fraEventos",
+    "caption": "fraEventos",
+    "width": 900,
+    "height": 700,
+    "fill": "sup",
+    "on_resize": "fraEventos_resize",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlTopo",
+        "fill": "sup",
+        "radius": 0,
+        "height": 64,
+        "align": "top",
+        "padding": [4, 12],
+        "children": [
+          {
+            "class": "Button",
+            "name": "btnVoltar",
+            "icon": "vms-voltar",
+            "icon_size": 24,
+            "width": 40,
+            "height": 40,
+            "align": "left",
+            "margins": [0, 4],
+            "style": "icon",
+            "text_color": "text",
+            "hint": "Voltar",
+            "on_click": "btnVoltar_click"
+          },
+          {
+            "class": "Label",
+            "name": "lblConta",
+            "h_align": "trailing",
+            "color": "text_muted",
+            "width": 90,
+            "align": "right",
+            "margins": [8, 0, 4, 0],
+            "font_size": 12
+          },
+          {
+            "class": "SegmentedControl",
+            "name": "segFiltro",
+            "items": "tudo;objetos;movimento",
+            "on_change": "segFiltro_change",
+            "width": 260,
+            "height": 36,
+            "align": "right",
+            "margins": [8, 2, 0, 2]
+          },
+          {
+            "class": "Label",
+            "name": "lblTitulo",
+            "text": "Eventos",
+            "align": "client",
+            "margins": [4, 0],
+            "font_size": 22
+          }
+        ]
+      },
+      {
+        "class": "Label",
+        "name": "lblVazio",
+        "text": "carregando...",
+        "h_align": "center",
+        "wrap": true,
+        "color": "text_muted",
+        "height": 84,
+        "align": "top",
+        "margins": [12, 8]
+      },
+      {
+        "class": "DataRepeater",
+        "name": "drEventos",
+        "data_source": "dsEventos",
+        "item_height": 160,
+        "columns": 3,
+        "on_bind": "drEventos_bind",
+        "align": "client",
+        "margins": [12, 0],
+        "children": [
+          {
+            "class": "Layout",
+            "name": "linEv",
+            "width": 200,
+            "height": 160,
+            "children": [
+              {
+                "class": "Panel",
+                "name": "crdEv",
+                "align": "client",
+                "margins": 6,
+                "clip_children": true,
+                "cursor": "pointer",
+                "style": "card",
+                "on_click": "crdEv_click",
+                "children": [
+                  {
+                    "class": "Layout",
+                    "name": "layRodapeEv",
+                    "height": 40,
+                    "align": "bottom",
+                    "padding": [10, 0],
+                    "children": [
+                      {
+                        "class": "Layout",
+                        "name": "layPinEv",
+                        "width": 12,
+                        "align": "left",
+                        "margins": [0, 0, 6, 0],
+                        "children": [
+                          {
+                            "class": "Panel",
+                            "name": "pinEv",
+                            "fill": "warning",
+                            "radius": 3,
+                            "width": 6,
+                            "height": 6,
+                            "align": "center",
+                            "hit_test": false
+                          }
+                        ]
+                      },
+                      {
+                        "class": "Label",
+                        "name": "lblHora",
+                        "text": "00:00:00",
+                        "width": 64,
+                        "align": "left",
+                        "font_size": 13
+                      },
+                      {
+                        "class": "Label",
+                        "name": "lblNome",
+                        "color": "text_muted",
+                        "align": "client",
+                        "margins": [6, 0, 0, 0],
+                        "font_size": 12
+                      }
+                    ]
+                  },
+                  {
+                    "class": "Image",
+                    "name": "imgEv",
+                    "fit": "cover",
+                    "align": "client",
+                    "hit_test": false,
+                    "fill": "#000000"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "ClientDataSet",
+        "name": "cdsEventos",
+        "children": [
+          {
+            "class": "Field",
+            "name": "fldEvHora",
+            "field_name": "hora"
+          }
+        ]
+      },
+      {
+        "class": "DataSource",
+        "name": "dsEventos",
+        "data_set": "cdsEventos"
+      }
+    ]
+  }
+}

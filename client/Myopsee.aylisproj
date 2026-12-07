@@ -65,8 +65,23 @@
       "auto_create": false
     },
     {
-      "name": "fraWeb",
-      "file": "forms/fraweb.json",
+      "name": "fraEventos",
+      "file": "forms/fraeventos.json",
+      "auto_create": false
+    },
+    {
+      "name": "fraCamerasServ",
+      "file": "forms/fracamerasserv.json",
+      "auto_create": false
+    },
+    {
+      "name": "fraCameraServ",
+      "file": "forms/fracameraserv.json",
+      "auto_create": false
+    },
+    {
+      "name": "fraDeteccao",
+      "file": "forms/fradeteccao.json",
       "auto_create": false
     }
   ],

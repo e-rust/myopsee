@@ -3,13 +3,29 @@
     "nanos": 1795989531000000000,
     "len": 7780
   },
+  "rust/fraCameraServ": {
+    "nanos": 1796599163237185900,
+    "len": 11134
+  },
   "rust/fraCameras": {
-    "nanos": 1795989531000000000,
-    "len": 8745
+    "nanos": 1796599295388550400,
+    "len": 8154
+  },
+  "rust/fraCamerasServ": {
+    "nanos": 1796599127760704000,
+    "len": 3896
+  },
+  "rust/fraDeteccao": {
+    "nanos": 1796606148151443800,
+    "len": 26493
   },
   "rust/fraDias": {
     "nanos": 1795989531000000000,
     "len": 5205
+  },
+  "rust/fraEventos": {
+    "nanos": 1796600230226562900,
+    "len": 9314
   },
   "rust/fraInicio": {
     "nanos": 1795989531000000000,
@@ -20,8 +36,8 @@
     "len": 9870
   },
   "rust/fraPlayer": {
-    "nanos": 1796425941722184100,
-    "len": 43423
+    "nanos": 1796599295387531300,
+    "len": 41813
   },
   "rust/fraPosicoes": {
     "nanos": 1795989531000000000,
@@ -43,12 +59,8 @@
     "nanos": 1795989531000000000,
     "len": 3826
   },
-  "rust/fraWeb": {
-    "nanos": 1795989531000000000,
-    "len": 2455
-  },
   "rust/frmPrincipal": {
-    "nanos": 1795989531000000000,
-    "len": 15550
+    "nanos": 1796599280116112800,
+    "len": 16713
   }
 }

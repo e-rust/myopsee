@@ -139,8 +139,8 @@ impl Default for AnalyticsConfig {
     fn default() -> Self {
         Self {
             enabled: false,
-            step_ms: 2000,
-            motion_threshold: 0.006,
+            step_ms: 500,
+            motion_threshold: 0.002,
             scene_change_threshold: 0.85,
             grid_scale: 1.0,
             cell_delta: 0,
@@ -272,8 +272,8 @@ pub fn parse_server_json(root: &Value) -> ServerConfig {
     if let Some(a) = root.get("analytics").filter(|v| v.is_object()) {
         let x = &mut c.analytics;
         x.enabled = jbool(a, "enabled", true);
-        x.step_ms = jint(a, "stepMs", 2000).max(500);
-        x.motion_threshold = jnum(a, "motionThreshold", 0.006);
+        x.step_ms = jint(a, "stepMs", 500).max(500);
+        x.motion_threshold = jnum(a, "motionThreshold", 0.002);
         x.scene_change_threshold = jnum(a, "sceneChangeThreshold", 0.85);
         x.object_interval_ms = jint(a, "objectIntervalMs", 5000);
         x.object_idle_interval_ms = jint(a, "objectIdleIntervalMs", 60_000);

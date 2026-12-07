@@ -1,10 +1,8 @@
 //! O que o app atende sozinho, e o que ele encaminha ao vmsserver.
 //!
-//! A página é a mesma do servidor; aqui ela roda dentro do WebView2 e fala com
-//! este roteador pelo próprio origin (`https://myopsee.app/api/...`, servido
-//! da memória pelo `WebResourceRequested`). Pedido com `server=<nome>` é de um
-//! servidor cadastrado e segue para ele (com o Basic do cadastro e os
-//! `X-Vms-*` de volta); sem `server`, é das câmeras do próprio app.
+//! As telas do app chamam este roteador direto, no mesmo processo. Pedido com
+//! `server=<nome>` é de um servidor cadastrado e segue para ele (com o Basic do
+//! cadastro e os `X-Vms-*` de volta); sem `server`, é das câmeras do próprio app.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -13,7 +11,7 @@ use base64::Engine;
 use serde_json::{json, Value};
 use vms_core::clock::Clock;
 use vms_core::http::{Handler, Request, Response};
-use vms_core::log::{MemoryLogger, SharedLogger};
+use vms_core::log::SharedLogger;
 use vms_core::ptz::FalaRegistry;
 use vms_core::ptz::PtzRegistry;
 use vms_core::ptz_api::{OnvifCache, PtzApi};
@@ -26,32 +24,12 @@ use crate::upstream::Upstream;
 
 const LIVE_ESPERA_MS: u64 = 1500;
 
-/// O que só a janela sabe fazer.
-pub trait Window: Send + Sync {
-    fn sair(&self);
-    /// `pedido` "1"/"0" liga/desliga o sempre-à-frente; "" só pergunta.
-    /// None = não dá para fixar aqui.
-    fn frente(&self, pedido: &str) -> Option<bool>;
-}
-
-/// Sem janela (testes, ou antes de ela existir).
-pub struct NoWindow;
-
-impl Window for NoWindow {
-    fn sair(&self) {}
-    fn frente(&self, _: &str) -> Option<bool> {
-        None
-    }
-}
-
 pub struct AppDeps {
     pub dir: PathBuf,
     pub log: SharedLogger,
-    pub memo: Arc<MemoryLogger>,
     pub clock: Arc<dyn Clock>,
     pub upstream: Arc<dyn Upstream>,
     pub starter: Starter,
-    pub window: Arc<dyn Window>,
 }
 
 pub struct App {
@@ -63,8 +41,6 @@ pub struct App {
     ptz: PtzApi,
     controles: ControlSessions,
     upstream: Arc<dyn Upstream>,
-    window: Arc<dyn Window>,
-    memo: Arc<MemoryLogger>,
     log: SharedLogger,
 }
 
@@ -103,8 +79,6 @@ impl App {
             ptz: PtzApi::new(onvif, None),
             controles: ControlSessions::new(d.log.clone(), d.clock.clone()),
             upstream: d.upstream,
-            window: d.window,
-            memo: d.memo,
             log: d.log,
         })
     }
@@ -230,18 +204,6 @@ impl App {
         Response::new(st, "application/json; charset=utf-8", j.into_bytes())
     }
 
-    fn frente(&self, req: &Request) -> Response {
-        let pedido = if req.method == "POST" { req.param("ligar").trim().to_owned() } else { String::new() };
-        let r = self.window.frente(&pedido);
-        Response::json(&json!({ "disponivel": r.is_some(), "ligado": r.unwrap_or(false) }))
-    }
-
-    fn log_route(&self, req: &Request) -> Response {
-        let desde = req.param_i64("desde", -1).max(0) as u64;
-        let (linhas, prox) = self.memo.read_since(desde);
-        Response::json(&json!({ "proxima": prox, "linhas": linhas }))
-    }
-
     /// Para o servidor do `server=`, com o Basic do cadastro; volta o status,
     /// o tipo e os `X-Vms-*`.
     fn encaminhar(&self, req: &Request) -> Response {
@@ -278,23 +240,7 @@ impl App {
     fn route(&self, req: &Request) -> Response {
         let path = req.path.to_ascii_lowercase();
         let local = req.param("server").trim().is_empty();
-        let ui = match path.as_str() {
-            "/" | "/ui/app" => Some("app-ui.html"),
-            "/ui/events" => Some("events-ui.html"),
-            "/ui/motion" => Some("motion-ui.html"),
-            "/ui/player" => Some("player-ui.html"),
-            "/ui/cameras" => Some("cameras-ui.html"),
-            "/ui/login" => Some("login-ui.html"),
-            "/ui/ui.css" => Some("ui.css"),
-            "/ui/vmsreader.js" => Some("vmsreader.js"),
-            "/ui/player.js" => Some("player.js"),
-            _ => None,
-        };
-        if let Some(n) = ui {
-            return vms_core::ui::response(n);
-        }
         match path.as_str() {
-            "/favicon.svg" | "/favicon.ico" => vms_core::ui::response("favicon.svg").with_header("Cache-Control", "public, max-age=86400"),
             "/api/cameras" if local => self.cameras_local(),
             "/api/app/route" => {
                 let n = req.param("server").trim().to_owned();
@@ -304,20 +250,9 @@ impl App {
                     Response::json(&self.servers.sondar_todas(&n))
                 }
             }
-            "/api/app/sair" => {
-                self.window.sair();
-                Response::empty(204)
-            }
-            "/api/app/frente" => self.frente(req),
-            "/api/app/log" => self.log_route(req),
             "/api/ptz/procurar" => self.procurar_ptz(req),
             "/api/ptz" if local => self.ptz_local(req),
-            // O microfone nativo era do Android; no Windows a página usa o
-            // getUserMedia do próprio WebView.
-            "/api/app/fala" if req.param("acao").trim().eq_ignore_ascii_case("testar") => Response::json(&json!({ "nativo": false })),
-            "/api/app/fala" => Response::error(503, "sem microfone nativo aqui"),
             "/api/fala" if local => self.fala_local(req),
-            "/api/decode" | "/api/frame" => Response::error(503, "sem decodificacao nativa aqui"),
             "/api/app/servers" => self.app_servers(req),
             "/api/live" if local => self.live(req),
             "/api/app/cameras" => self.app_cameras(req),
@@ -329,11 +264,7 @@ impl App {
 
 impl Handler for App {
     fn handle(&self, req: &Request) -> Response {
-        // O log que a página lê não se registra: cada leitura viraria a linha
-        // que a próxima leitura traz.
-        if !req.path.eq_ignore_ascii_case("/api/app/log") {
-            self.log.debug("local", &format!("{} {}", req.method, req.uri()));
-        }
+        self.log.debug("local", &format!("{} {}", req.method, req.uri()));
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.route(req))).unwrap_or_else(|_| Response::error(500, "falha interna"));
         if r.header("Cache-Control").is_none() {
             r.with_header("Cache-Control", "no-store")
@@ -361,53 +292,29 @@ mod tests {
     use super::*;
     use std::sync::Mutex;
     use vms_core::clock::SystemClock;
+    use vms_core::log::MemoryLogger;
     use vms_core::ptz::fakes::PtzFalsa;
     use vms_core::ptz::{PtzRegistry, PtzSession};
 
-    struct Janela(Mutex<bool>, Mutex<u32>);
-    impl Window for Janela {
-        fn sair(&self) {
-            *self.1.lock().unwrap() += 1;
-        }
-        fn frente(&self, p: &str) -> Option<bool> {
-            let mut g = self.0.lock().unwrap();
-            if !p.is_empty() {
-                *g = p == "1";
-            }
-            Some(*g)
-        }
-    }
-
-    fn app(d: &Path, up: Arc<dyn Upstream>) -> (Arc<App>, Arc<Janela>) {
-        let j = Arc::new(Janela(Mutex::new(false), Mutex::new(0)));
-        let memo = Arc::new(MemoryLogger::new(100));
-        let a = App::new(AppDeps {
+    fn app(d: &Path, up: Arc<dyn Upstream>) -> Arc<App> {
+        App::new(AppDeps {
             dir: d.to_path_buf(),
-            log: memo.clone(),
-            memo,
+            log: Arc::new(MemoryLogger::new(100)),
             clock: Arc::new(SystemClock),
             upstream: up,
             starter: Box::new(|_, _| None),
-            window: j.clone(),
-        });
-        (a, j)
+        })
     }
 
     #[test]
     fn rotas_locais() {
         let d = vms_core::testutil::TempDir::new("app-local");
         std::fs::write(d.path().join("cameras.json"), r#"[{"name":"appcam1","url":"rtsp://a","password":"s"}]"#).unwrap();
-        let (a, j) = app(d.path(), Arc::new(crate::upstream::PlainHttp));
+        let a = app(d.path(), Arc::new(crate::upstream::PlainHttp));
         assert_eq!(a.handle(&Request::new("GET", "/api/cameras")).json_value()["cameras"][0]["name"], "appcam1");
-        assert_eq!(a.handle(&Request::new("GET", "/")).status, 200);
+        assert_eq!(a.handle(&Request::new("GET", "/")).status, 404, "sem interface web");
         let c = a.handle(&Request::new("GET", "/api/app/cameras")).body_text();
         assert!(c.contains("temSenha") && !c.contains("\"s\""));
-        assert_eq!(a.handle(&Request::new("POST", "/api/app/frente?ligar=1")).json_value()["ligado"], true);
-        assert_eq!(a.handle(&Request::new("GET", "/api/app/frente")).json_value()["ligado"], true);
-        assert_eq!(a.handle(&Request::new("GET", "/api/app/sair")).status, 204);
-        assert_eq!(*j.1.lock().unwrap(), 1);
-        assert!(a.handle(&Request::new("GET", "/api/app/log")).json_value()["linhas"].as_array().is_some_and(|l| !l.is_empty()));
-        assert_eq!(a.handle(&Request::new("GET", "/api/app/fala?acao=testar")).json_value()["nativo"], false);
         assert_eq!(a.handle(&Request::new("GET", "/api/live?camera=outra")).header("X-Vms-Live"), Some("0"));
         assert_eq!(a.handle(&Request::new("POST", "/api/app/servers").with_body(b"[1]".to_vec())).status, 400);
         assert_eq!(a.handle(&Request::new("POST", "/api/app/servers").with_body(br#"{"servers":[]}"#.to_vec())).status, 200);
@@ -436,7 +343,7 @@ mod tests {
         .unwrap();
         let d = vms_core::testutil::TempDir::new("app-fwd");
         std::fs::write(d.path().join("servers.json"), format!(r#"{{"servers":[{{"name":"Casa","url":"http://{}","user":"u","password":"p"}}]}}"#, srv.addr())).unwrap();
-        let (a, _) = app(d.path(), Arc::new(crate::upstream::PlainHttp));
+        let a = app(d.path(), Arc::new(crate::upstream::PlainHttp));
         let r = a.handle(&Request::new("GET", "/api/media?server=Casa&camera=x"));
         assert_eq!(r.status, 200);
         assert_eq!(r.body, vec![1, 2, 3]);

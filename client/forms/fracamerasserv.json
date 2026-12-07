@@ -1,0 +1,159 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "fraCamerasServ",
+    "caption": "fraCamerasServ",
+    "width": 900,
+    "height": 700,
+    "fill": "sup",
+    "on_resize": "fraCamerasServ_resize",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlTopo",
+        "fill": "sup",
+        "radius": 0,
+        "height": 64,
+        "align": "top",
+        "padding": [4, 12],
+        "children": [
+          {
+            "class": "Button",
+            "name": "btnVoltar",
+            "icon": "vms-voltar",
+            "icon_size": 24,
+            "width": 40,
+            "height": 40,
+            "align": "left",
+            "margins": [0, 4],
+            "style": "icon",
+            "text_color": "text",
+            "hint": "Voltar",
+            "on_click": "btnVoltar_click"
+          },
+          {
+            "class": "Button",
+            "name": "btnNova",
+            "text": "Nova",
+            "width": 65,
+            "height": 40,
+            "align": "right",
+            "margins": [0, 0, 8, 0],
+            "auto_size": true,
+            "style": "tonal",
+            "on_click": "btnNova_click"
+          },
+          {
+            "class": "Label",
+            "name": "lblTitulo",
+            "text": "Câmeras do servidor",
+            "align": "client",
+            "margins": [4, 0],
+            "font_size": 22
+          }
+        ]
+      },
+      {
+        "class": "Label",
+        "name": "lblVazio",
+        "text": "carregando...",
+        "h_align": "center",
+        "wrap": true,
+        "color": "text_muted",
+        "height": 84,
+        "align": "top",
+        "margins": [12, 8]
+      },
+      {
+        "class": "DataRepeater",
+        "name": "drCams",
+        "data_source": "dsCams",
+        "item_height": 76,
+        "on_bind": "drCams_bind",
+        "align": "client",
+        "margins": [12, 0],
+        "children": [
+          {
+            "class": "Layout",
+            "name": "linCam",
+            "height": 76,
+            "children": [
+              {
+                "class": "Panel",
+                "name": "crdCam",
+                "align": "client",
+                "margins": [0, 0, 0, 8],
+                "padding": [12, 0],
+                "cursor": "pointer",
+                "style": "card",
+                "on_click": "crdCam_click",
+                "children": [
+                  {
+                    "class": "Layout",
+                    "name": "layPinCam",
+                    "width": 14,
+                    "align": "left",
+                    "margins": [0, 0, 10, 0],
+                    "children": [
+                      {
+                        "class": "Panel",
+                        "name": "pinCam",
+                        "fill": "ok",
+                        "radius": 5,
+                        "width": 10,
+                        "height": 10,
+                        "align": "center",
+                        "hit_test": false
+                      }
+                    ]
+                  },
+                  {
+                    "class": "Layout",
+                    "name": "layTextoCam",
+                    "align": "client",
+                    "padding": [0, 12],
+                    "children": [
+                      {
+                        "class": "Label",
+                        "name": "lblNomeCam",
+                        "text": "nome",
+                        "align": "top",
+                        "font_size": 16,
+                        "font_weight": "semibold"
+                      },
+                      {
+                        "class": "Label",
+                        "name": "lblUrlCam",
+                        "color": "text_muted",
+                        "align": "top",
+                        "margins": [0, 2, 0, 0],
+                        "font_size": 12
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "ClientDataSet",
+        "name": "cdsCams",
+        "children": [
+          {
+            "class": "Field",
+            "name": "fldCamNome",
+            "field_name": "nome"
+          }
+        ]
+      },
+      {
+        "class": "DataSource",
+        "name": "dsCams",
+        "data_set": "cdsCams"
+      }
+    ]
+  }
+}

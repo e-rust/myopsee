@@ -177,7 +177,10 @@ impl State {
                 self.save_progress();
             }
         }
-        self.analyzer.flush();
+        // Só fecha o que já parou: a volta acaba a cada poucos segundos (o ao
+        // vivo chega aos pedaços), e fechar tudo aqui picava cada movimento em
+        // eventos de 5 s.
+        self.analyzer.close_stale(self.at_ms);
         self.save_progress();
         if n > 0 {
             let quando = vms_core::clock::local_from_utc_ms(self.at_ms);

@@ -120,7 +120,8 @@ fn ler_claim(rd: &mut DvripReader, log: &SharedLogger, tag: &str) -> Result<(), 
         }
         let ret = json_get_int(&resp, "Ret", -1);
         log.info(tag, &format!("OPTalk Claim Ret={ret}"));
-        if ret == 100 {
+        // 515 também abre a fala: o go2rtc (pkg/dvrip, Talk) aceita os dois.
+        if ret == 100 || ret == 515 {
             return Ok(());
         }
         // Câmera sem alto-falante, ou com outra conversa aberta.

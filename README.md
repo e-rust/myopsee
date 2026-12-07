@@ -7,7 +7,7 @@ DVRIP, detecta eventos, controla PTZ e assiste no Windows e no Android.
 
 ```
 shared/   vms-core: a biblioteca comum ao servidor e ao app
-server/   vmsserver: grava as câmeras, publica em RTSP, serve a API e a interface web
+server/   vmsserver: grava as câmeras, publica em RTSP, serve a API do app
 client/   o app (Windows e Android), feito na IDE do Aylis
 ```
 
@@ -37,11 +37,7 @@ Tudo o que o servidor e o app fazem igual mora uma vez só:
 - anel do ao vivo em memória e o fragmento de `/api/live`;
 - atendimento de `/api/ptz` e `/api/fala` (DVRIP pela sessão viva, senão ONVIF);
 - servidor/cliente HTTP mínimo, leitura do cadastro de câmeras em JSON;
-- o FFmpeg (decodificação e miniaturas);
-- a interface web (`shared/ui/`), embutida no servidor.
-
-Para editar a interface web sem recompilar, aponte `VMS_UI_DIR` para `shared/ui`:
-as páginas passam a ser lidas do disco a cada pedido.
+- o FFmpeg (decodificação e miniaturas).
 
 ## vmsserver
 
@@ -51,11 +47,12 @@ cargo run --release -p vmsserver [caminho\vmsserver.json]
 
 - O banco (`vmsserver.db`, SQLite) fica **ao lado do executável**. Na primeira
   subida o `vmsserver.json` é importado uma vez; depois vale o banco, editado
-  pela interface (`/ui/cameras`, `/api/settings`).
+  pelo app (Câmeras do servidor, Parâmetros, Detecção de movimento).
 - Uma porta só (`rtspPort`, 8554): RTSP para players (`rtsp://host:8554/live/<câmera>`)
-  e HTTP para a API e a interface (`http://host:8554/`).
+  e HTTP para a API do app (`http://host:8554/api/...`). Não há interface web.
 - Autenticação: instalação nova só aceita o próprio computador até definir a
-  senha em `/ui/login` (PBKDF2-SHA256).
+  senha pelo app rodando nele (Parâmetros → Senha do servidor; PBKDF2-SHA256).
+  Depois o app entra com Basic em cada pedido.
 - Caminhos relativos (`storageDir`, `analytics.modelPath`) resolvem a partir do
   executável, não do diretório de trabalho (serviço do Windows roda em System32).
 - Miniaturas (`/api/thumb`) e análise de movimento precisam das DLLs do FFmpeg

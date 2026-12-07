@@ -43,8 +43,17 @@ pub mod fraptz;
 #[path = "../src/forms/fraposicoes.rs"]
 pub mod fraposicoes;
 
-#[path = "../src/forms/fraweb.rs"]
-pub mod fraweb;
+#[path = "../src/forms/fraeventos.rs"]
+pub mod fraeventos;
+
+#[path = "../src/forms/fracamerasserv.rs"]
+pub mod fracamerasserv;
+
+#[path = "../src/forms/fracameraserv.rs"]
+pub mod fracameraserv;
+
+#[path = "../src/forms/fradeteccao.rs"]
+pub mod fradeteccao;
 
 /// Registra as classes dos forms (cada form aberto ganha a instância dele), os handlers e
 /// as classes dos pacotes de código.
@@ -162,7 +171,39 @@ pub fn register(ui: &mut Ui) {
     ui.register_handler("fraPosicoes.btnFechar_click", aylis::prelude::instances::form_handler(FraPosicoes::btnFechar_click));
     ui.register_handler("fraPosicoes.btnNova_click", aylis::prelude::instances::form_handler(FraPosicoes::btnNova_click));
     ui.register_handler("fraPosicoes.tmrDesarmar_timer", aylis::prelude::instances::form_handler(FraPosicoes::tmrDesarmar_timer));
-    ui.register_form_class("fraWeb", FraWeb::bind);
-    ui.register_handler("fraWeb.btnVoltar_click", aylis::prelude::instances::form_handler(FraWeb::btnVoltar_click));
-    ui.register_handler("fraWeb.wvPagina_message", aylis::prelude::instances::form_handler(FraWeb::wvPagina_message));
+    ui.register_form_class("fraEventos", FraEventos::bind);
+    ui.register_handler("fraEventos.fraEventos_resize", aylis::prelude::instances::form_handler(FraEventos::fraEventos_resize));
+    ui.register_handler("fraEventos.btnVoltar_click", aylis::prelude::instances::form_handler(FraEventos::btnVoltar_click));
+    ui.register_handler("fraEventos.segFiltro_change", aylis::prelude::instances::form_handler(FraEventos::segFiltro_change));
+    ui.register_handler("fraEventos.drEventos_bind", aylis::prelude::instances::form_handler(FraEventos::drEventos_bind));
+    ui.register_handler("fraEventos.crdEv_click", aylis::prelude::instances::form_handler(FraEventos::crdEv_click));
+    ui.register_form_class("fraCamerasServ", FraCamerasServ::bind);
+    ui.register_handler("fraCamerasServ.fraCamerasServ_resize", aylis::prelude::instances::form_handler(FraCamerasServ::fraCamerasServ_resize));
+    ui.register_handler("fraCamerasServ.btnVoltar_click", aylis::prelude::instances::form_handler(FraCamerasServ::btnVoltar_click));
+    ui.register_handler("fraCamerasServ.btnNova_click", aylis::prelude::instances::form_handler(FraCamerasServ::btnNova_click));
+    ui.register_handler("fraCamerasServ.drCams_bind", aylis::prelude::instances::form_handler(FraCamerasServ::drCams_bind));
+    ui.register_handler("fraCamerasServ.crdCam_click", aylis::prelude::instances::form_handler(FraCamerasServ::crdCam_click));
+    ui.register_form_class("fraCameraServ", FraCameraServ::bind);
+    ui.register_handler("fraCameraServ.fraCameraServ_resize", aylis::prelude::instances::form_handler(FraCameraServ::fraCameraServ_resize));
+    ui.register_handler("fraCameraServ.btnVoltar_click", aylis::prelude::instances::form_handler(FraCameraServ::btnVoltar_click));
+    ui.register_handler("fraCameraServ.btnSalvar_click", aylis::prelude::instances::form_handler(FraCameraServ::btnSalvar_click));
+    ui.register_handler("fraCameraServ.btnProcurar_click", aylis::prelude::instances::form_handler(FraCameraServ::btnProcurar_click));
+    ui.register_handler("fraCameraServ.drRotas_bind", aylis::prelude::instances::form_handler(FraCameraServ::drRotas_bind));
+    ui.register_handler("fraCameraServ.btnRemoverRota_click", aylis::prelude::instances::form_handler(FraCameraServ::btnRemoverRota_click));
+    ui.register_handler("fraCameraServ.edtRotaUrl_change", aylis::prelude::instances::form_handler(FraCameraServ::edtRotaUrl_change));
+    ui.register_handler("fraCameraServ.edtRotaUsuario_change", aylis::prelude::instances::form_handler(FraCameraServ::edtRotaUsuario_change));
+    ui.register_handler("fraCameraServ.edtRotaSenha_change", aylis::prelude::instances::form_handler(FraCameraServ::edtRotaSenha_change));
+    ui.register_handler("fraCameraServ.edtRotaTransporte_change", aylis::prelude::instances::form_handler(FraCameraServ::edtRotaTransporte_change));
+    ui.register_handler("fraCameraServ.btnNovaRota_click", aylis::prelude::instances::form_handler(FraCameraServ::btnNovaRota_click));
+    ui.register_form_class("fraDeteccao", FraDeteccao::bind);
+    ui.register_handler("fraDeteccao.btnVoltar_click", aylis::prelude::instances::form_handler(FraDeteccao::btnVoltar_click));
+    ui.register_handler("fraDeteccao.cbCamera_change", aylis::prelude::instances::form_handler(FraDeteccao::cbCamera_change));
+    ui.register_handler("fraDeteccao.btnAnalisar_click", aylis::prelude::instances::form_handler(FraDeteccao::btnAnalisar_click));
+    ui.register_handler("fraDeteccao.tbLimiar_change", aylis::prelude::instances::form_handler(FraDeteccao::tbLimiar_change));
+    ui.register_handler("fraDeteccao.tbCena_change", aylis::prelude::instances::form_handler(FraDeteccao::tbCena_change));
+    ui.register_handler("fraDeteccao.tbDelta_change", aylis::prelude::instances::form_handler(FraDeteccao::tbDelta_change));
+    ui.register_handler("fraDeteccao.segGrade_change", aylis::prelude::instances::form_handler(FraDeteccao::segGrade_change));
+    ui.register_handler("fraDeteccao.segPasso_change", aylis::prelude::instances::form_handler(FraDeteccao::segPasso_change));
+    ui.register_handler("fraDeteccao.btnAplicar_click", aylis::prelude::instances::form_handler(FraDeteccao::btnAplicar_click));
+    ui.register_handler("fraDeteccao.pnlCurva_down", aylis::prelude::instances::form_handler(FraDeteccao::pnlCurva_down));
 }

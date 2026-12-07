@@ -3,24 +3,20 @@
 //! Guarda-se `pbkdf2$<iterações>$<sal hex>$<hash hex>` (PBKDF2-HMAC-SHA256,
 //! um bloco de 32 bytes).
 //!
-//! O navegador entra uma vez e recebe o cookie `vmsauth` (token de 256 bits,
-//! só em memória); o app manda Basic em toda requisição. Como o PBKDF2 custa
-//! 50 mil rodadas, o Basic já conferido fica lembrado (pelo SHA-256 da
-//! credencial) até a senha mudar — o app manda dezenas de pedidos por segundo.
+//! O app manda Basic em toda requisição. Como o PBKDF2 custa 50 mil rodadas,
+//! o Basic já conferido fica lembrado (pelo SHA-256 da credencial) até a senha
+//! mudar — o app manda dezenas de pedidos por segundo.
 //!
 //! Não protege o RTSP: a porteira está no caminho do HTTP.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::sync::Mutex;
-use std::time::{Duration, Instant};
 
 use base64::Engine;
 use hmac::{Hmac, Mac};
 use sha2::{Digest, Sha256};
 
 pub const ITERACOES: u32 = 50_000;
-pub const SESSAO_PADRAO_HORAS: u64 = 720;
-pub const COOKIE_SESSAO: &str = "vmsauth";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Acesso {
@@ -94,18 +90,6 @@ pub fn senha_confere(senha: &str, registro: &str) -> bool {
     igual_em_tempo_constante(hex(&pbkdf2_sha256(senha, &sal, iter)).as_bytes(), p[3].to_lowercase().as_bytes())
 }
 
-pub fn cookie_de(cabecalho: &str, nome: &str) -> String {
-    for item in cabecalho.split(';') {
-        let item = item.trim();
-        if let Some(p) = item.find('=') {
-            if p >= 1 && item[..p].eq_ignore_ascii_case(nome) {
-                return item[p + 1..].to_owned();
-            }
-        }
-    }
-    String::new()
-}
-
 pub fn ler_basic(authorization: &str) -> Option<(String, String)> {
     let s = authorization.trim();
     if s.len() < 6 || !s[..6].eq_ignore_ascii_case("basic ") {
@@ -121,8 +105,6 @@ struct Estado {
     ligado: bool,
     usuario: String,
     hash: String,
-    horas: u64,
-    sessoes: HashMap<String, Instant>,
     basic_ok: HashSet<[u8; 32]>,
 }
 
@@ -143,8 +125,6 @@ impl Autenticador {
                 ligado: true,
                 usuario: "admin".into(),
                 hash: String::new(),
-                horas: SESSAO_PADRAO_HORAS,
-                sessoes: HashMap::new(),
                 basic_ok: HashSet::new(),
             }),
         }
@@ -154,20 +134,16 @@ impl Autenticador {
         self.st.lock().unwrap_or_else(|p| p.into_inner())
     }
 
-    /// Trocar senha (ou usuário) derruba as sessões: é o que se faz para
-    /// expulsar alguém.
-    pub fn configurar(&self, ligado: bool, usuario: &str, hash: &str, horas: u64) {
+    /// Trocar senha (ou usuário) esquece os Basic já conferidos: é o que se faz
+    /// para expulsar alguém.
+    pub fn configurar(&self, ligado: bool, usuario: &str, hash: &str) {
         let mut s = self.st();
         let usuario = if usuario.trim().is_empty() { "admin" } else { usuario.trim() };
         let mudou = s.hash != hash.trim() || !s.usuario.eq_ignore_ascii_case(usuario);
         s.ligado = ligado;
         s.usuario = usuario.to_owned();
         s.hash = hash.trim().to_owned();
-        if horas > 0 {
-            s.horas = horas;
-        }
         if mudou {
-            s.sessoes.clear();
             s.basic_ok.clear();
         }
     }
@@ -196,39 +172,6 @@ impl Autenticador {
         senha_confere(senha, &h) & igual_em_tempo_constante(usuario.to_lowercase().as_bytes(), u.to_lowercase().as_bytes())
     }
 
-    pub fn abrir_sessao(&self) -> String {
-        let token = hex(&bytes_aleatorios(32));
-        let mut s = self.st();
-        let agora = Instant::now();
-        s.sessoes.retain(|_, ate| *ate > agora);
-        let ate = agora + Duration::from_secs(s.horas * 3600);
-        s.sessoes.insert(token.clone(), ate);
-        token
-    }
-
-    pub fn sessao_valida(&self, token: &str) -> bool {
-        if token.trim().is_empty() {
-            return false;
-        }
-        let mut s = self.st();
-        match s.sessoes.get(token) {
-            Some(ate) if *ate > Instant::now() => true,
-            Some(_) => {
-                s.sessoes.remove(token);
-                false
-            }
-            None => false,
-        }
-    }
-
-    pub fn fechar_sessao(&self, token: &str) {
-        self.st().sessoes.remove(token);
-    }
-
-    pub fn horas(&self) -> u64 {
-        self.st().horas
-    }
-
     fn basic_confere(&self, authorization: &str) -> bool {
         let chave: [u8; 32] = Sha256::digest(authorization.trim().as_bytes()).into();
         if self.st().basic_ok.contains(&chave) {
@@ -245,17 +188,12 @@ impl Autenticador {
         ok
     }
 
-    pub fn avaliar(&self, authorization: &str, cookie: &str) -> Acesso {
+    pub fn avaliar(&self, authorization: &str) -> Acesso {
         if !self.ligado() {
             return Acesso::Liberado;
         }
         if self.sem_senha() {
             return Acesso::SemSenhaDefinida;
-        }
-        // Cookie primeiro: é o caminho do navegador, e o mais barato.
-        let token = cookie_de(cookie, COOKIE_SESSAO);
-        if !token.is_empty() {
-            return if self.sessao_valida(&token) { Acesso::Liberado } else { Acesso::CredencialInvalida };
         }
         if !authorization.trim().is_empty() {
             return if self.basic_confere(authorization) { Acesso::Liberado } else { Acesso::CredencialInvalida };
@@ -287,30 +225,24 @@ mod tests {
     }
 
     #[test]
-    fn avaliacao_por_cookie_e_basic() {
+    fn avaliacao_por_basic() {
         let a = Autenticador::new();
-        assert_eq!(a.avaliar("", ""), Acesso::SemSenhaDefinida);
-        a.configurar(true, "Admin", &gerar_hash_de_senha("12345678"), 1);
-        assert_eq!(a.avaliar("", ""), Acesso::SemCredencial);
+        assert_eq!(a.avaliar(""), Acesso::SemSenhaDefinida);
+        a.configurar(true, "Admin", &gerar_hash_de_senha("12345678"));
+        assert_eq!(a.avaliar(""), Acesso::SemCredencial);
         let basic = format!("Basic {}", base64::engine::general_purpose::STANDARD.encode("admin:12345678"));
-        assert_eq!(a.avaliar(&basic, ""), Acesso::Liberado);
-        assert_eq!(a.avaliar(&basic, ""), Acesso::Liberado, "do cache");
-        assert_eq!(a.avaliar("Basic YWRtaW46eA==", ""), Acesso::CredencialInvalida);
-        let t = a.abrir_sessao();
-        assert_eq!(a.avaliar("", &format!("x=1; vmsauth={t}")), Acesso::Liberado);
-        a.fechar_sessao(&t);
-        assert_eq!(a.avaliar("", &format!("vmsauth={t}")), Acesso::CredencialInvalida);
+        assert_eq!(a.avaliar(&basic), Acesso::Liberado);
+        assert_eq!(a.avaliar(&basic), Acesso::Liberado, "do cache");
+        assert_eq!(a.avaliar("Basic YWRtaW46eA=="), Acesso::CredencialInvalida);
         // Senha nova derruba o Basic lembrado.
-        a.configurar(true, "admin", &gerar_hash_de_senha("outra-senha"), 1);
-        assert_eq!(a.avaliar(&basic, ""), Acesso::CredencialInvalida);
-        a.configurar(false, "admin", "", 1);
-        assert_eq!(a.avaliar("", ""), Acesso::Liberado);
+        a.configurar(true, "admin", &gerar_hash_de_senha("outra-senha"));
+        assert_eq!(a.avaliar(&basic), Acesso::CredencialInvalida);
+        a.configurar(false, "admin", "");
+        assert_eq!(a.avaliar(""), Acesso::Liberado);
     }
 
     #[test]
     fn cabecalhos() {
-        assert_eq!(cookie_de("a=1; VMSAUTH=xyz; b=2", "vmsauth"), "xyz");
-        assert_eq!(cookie_de("a=1", "vmsauth"), "");
         assert_eq!(ler_basic("Basic dTpwOmE="), Some(("u".into(), "p:a".into())));
         assert_eq!(ler_basic("Bearer x"), None);
         assert!(igual_em_tempo_constante(b"abc", b"abc"));

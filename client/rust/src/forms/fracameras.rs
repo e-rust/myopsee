@@ -165,24 +165,18 @@ impl FraCameras {
         navegar(ui, sender, Ir::Parametros);
     }
 
-    /// A sintonia da detecção: a página do servidor, com a câmera que estava na tela.
+    /// A sintonia da detecção, com a câmera que estava na tela.
     pub fn btnDeteccao_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let _ = args;
         self.pnlMenu.set_visible(ui, false);
-        let cam = estado::com(|e| e.cam_atual.clone());
-        let mut caminho = "/ui/motion".to_owned();
-        if !cam.is_empty() {
-            caminho.push_str(&format!("?camera={}", nucleo::enc(&cam)));
-        }
-        let caminho = nucleo::api(&caminho, &self.data.escopo);
-        navegar(ui, sender, Ir::Web { titulo: "Detecção de movimento".into(), caminho, volta: Volta::Cameras });
+        let camera = estado::com(|e| e.cam_atual.clone());
+        navegar(ui, sender, Ir::Deteccao { camera, escopo: self.data.escopo.clone(), de: 0, ate: 0, volta: Volta::Cameras });
     }
 
-    /// O cadastro de câmeras do servidor, na página que ele mesmo serve.
+    /// O cadastro de câmeras do servidor.
     pub fn btnCamerasServidor_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let _ = args;
         self.pnlMenu.set_visible(ui, false);
-        let caminho = nucleo::api("/ui/cameras", &self.data.escopo);
-        navegar(ui, sender, Ir::Web { titulo: "Câmeras do servidor".into(), caminho, volta: Volta::Cameras });
+        navegar(ui, sender, Ir::CamerasServ);
     }
 }

@@ -5,7 +5,7 @@
 use aylis::prelude::*;
 
 use crate::estado::{self, Dia};
-use crate::generated::{FraCamera, FraCameras, FraDias, FraInicio, FraParametros, FraPlayer, FraServidor, FraServidores, FraWeb, FrmPrincipal};
+use crate::generated::{FraCamera, FraCameraServ, FraCameras, FraCamerasServ, FraDeteccao, FraDias, FraEventos, FraInicio, FraParametros, FraPlayer, FraServidor, FraServidores, FrmPrincipal};
 use crate::nucleo;
 
 /// Para onde as telas pedem para ir. Quem decide o que mostrar e o que avisar é a casca:
@@ -41,17 +41,23 @@ pub enum Ir {
     VoltarDosDias,
     /// Do player, para trás.
     VoltarDoPlayer,
-    /// Uma página do servidor (eventos, detecção, câmeras do servidor).
-    Web { titulo: String, caminho: String, volta: Volta },
-    /// Volta da página do servidor.
-    VoltarDaWeb,
+    /// Os eventos de um trecho da câmera (do player).
+    Eventos { camera: String, escopo: String, de: i64, ate: i64 },
+    /// A sintonia da detecção de movimento; `de`/`ate` zerados: o trecho padrão.
+    Deteccao { camera: String, escopo: String, de: i64, ate: i64, volta: Volta },
+    /// Volta da sintonia para onde ela foi aberta.
+    VoltarDaDeteccao,
+    /// O cadastro de câmeras do servidor em uso (relido).
+    CamerasServ,
+    /// Uma câmera do cadastro do servidor (`None`: nova).
+    EditarCameraServ(Option<serde_json::Value>),
     /// Leva a reprodução a um instante (o clique num evento).
     Instante(i64),
     /// Liga ou desliga o sempre à frente.
     AlternarFrente,
 }
 
-/// Para onde volta uma página web.
+/// Para onde volta a sintonia da detecção.
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 pub enum Volta {
     #[default]
@@ -71,7 +77,10 @@ pub enum Tela {
     Camera,
     Dias,
     Player,
-    Web,
+    Eventos,
+    CamerasServ,
+    CameraServ,
+    Deteccao,
 }
 
 /// O estado da navegação.
@@ -86,7 +95,7 @@ pub struct Data {
     dias_veio_do_ao_vivo: bool,
     /// Há dia aberto no player (gravação).
     com_dia: bool,
-    volta_web: Volta,
+    volta_deteccao: Volta,
     /// As telas de onde se voltou (o botão "avançar" do mouse refaz).
     adiante: Vec<Tela>,
     /// O voltar em curso veio do mouse: não esquece o caminho de avanço.
@@ -118,7 +127,10 @@ impl FrmPrincipal {
             Tela::Camera => self.frCamera.id,
             Tela::Dias => self.frDias.id,
             Tela::Player => self.frPlayer.id,
-            Tela::Web => self.frWeb.id,
+            Tela::Eventos => self.frEventos.id,
+            Tela::CamerasServ => self.frCamerasServ.id,
+            Tela::CameraServ => self.frCameraServ.id,
+            Tela::Deteccao => self.frDeteccao.id,
         }
     }
 
@@ -126,7 +138,7 @@ impl FrmPrincipal {
     /// param com a troca, como na página.
     fn mostrar(&mut self, ui: &mut Ui, t: Tela) {
         let antes = self.data.tela;
-        for x in [Tela::Inicio, Tela::Servidores, Tela::Servidor, Tela::Parametros, Tela::Cameras, Tela::Camera, Tela::Dias, Tela::Player, Tela::Web] {
+        for x in [Tela::Inicio, Tela::Servidores, Tela::Servidor, Tela::Parametros, Tela::Cameras, Tela::Camera, Tela::Dias, Tela::Player, Tela::Eventos, Tela::CamerasServ, Tela::CameraServ, Tela::Deteccao] {
             let _ = ui.set_prop(self.frame(x), "visible", x == t);
         }
         self.data.tela = t;
@@ -243,14 +255,26 @@ impl FrmPrincipal {
                 let t = if self.data.com_dia { Tela::Dias } else { self.data.lista_de_origem };
                 self.mostrar(ui, t);
             }
-            Ir::Web { titulo, caminho, volta } => {
-                self.data.volta_web = volta;
-                self.mostrar(ui, Tela::Web);
-                no_frame::<FraWeb>(ui, self.frWeb.id, move |f, ui| f.abrir(ui, &titulo, &caminho));
+            Ir::Eventos { camera, escopo, de, ate } => {
+                self.mostrar(ui, Tela::Eventos);
+                no_frame::<FraEventos>(ui, self.frEventos.id, move |f, ui| f.abrir(ui, &camera, &escopo, de, ate));
             }
-            Ir::VoltarDaWeb => {
-                let t = if self.data.volta_web == Volta::Player { Tela::Player } else { Tela::Cameras };
+            Ir::Deteccao { camera, escopo, de, ate, volta } => {
+                self.data.volta_deteccao = volta;
+                self.mostrar(ui, Tela::Deteccao);
+                no_frame::<FraDeteccao>(ui, self.frDeteccao.id, move |f, ui| f.abrir(ui, &camera, &escopo, de, ate));
+            }
+            Ir::VoltarDaDeteccao => {
+                let t = if self.data.volta_deteccao == Volta::Player { Tela::Player } else { Tela::Cameras };
                 self.mostrar(ui, t);
+            }
+            Ir::CamerasServ => {
+                self.mostrar(ui, Tela::CamerasServ);
+                no_frame::<FraCamerasServ>(ui, self.frCamerasServ.id, |f, ui| f.abrir(ui));
+            }
+            Ir::EditarCameraServ(cam) => {
+                self.mostrar(ui, Tela::CameraServ);
+                no_frame::<FraCameraServ>(ui, self.frCameraServ.id, move |f, ui| f.editar(ui, cam));
             }
             Ir::Instante(ms) => {
                 self.data.com_dia = true;
@@ -288,7 +312,10 @@ impl FrmPrincipal {
             Tela::Camera => Ir::VoltarParaLista,
             Tela::Dias => Ir::VoltarDosDias,
             Tela::Player => Ir::VoltarDoPlayer,
-            Tela::Web => Ir::VoltarDaWeb,
+            Tela::Eventos => Ir::Player,
+            Tela::CamerasServ => Ir::VoltarCameras,
+            Tela::CameraServ => Ir::CamerasServ,
+            Tela::Deteccao => Ir::VoltarDaDeteccao,
         };
         self.data.voltando = true;
         self.ir(ui, ir);

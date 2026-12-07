@@ -56,7 +56,8 @@ impl FrameAnalyzer {
         self.open.insert(name.to_owned(), Open { ev: VmsEvent { start_ms: ms, end_ms: ms, kind, name: name.into(), score, count, bbox }, last_seen: ms });
     }
 
-    fn close_stale(&mut self, ms: i64) {
+    /// Fecha o que está parado há mais de `merge_gap_ms` em `ms`.
+    pub fn close_stale(&mut self, ms: i64) {
         let gap = self.cfg.merge_gap_ms;
         let vencidos: Vec<String> = self.open.iter().filter(|(_, o)| ms - o.last_seen > gap).map(|(k, _)| k.clone()).collect();
         for k in vencidos {
@@ -170,17 +171,23 @@ pub(crate) mod tests {
     fn junta_em_eventos() {
         let store = Arc::new(StoreMem::default());
         let cfg = AnalyticsConfig { classes: vec!["person".into()], ..Default::default() };
-        let mut a = FrameAnalyzer::new("cam", Box::new(FrameDiffMotionDetector::new(0.006, 0.85, 10_000, 1.0, 0)), Arc::new(Pessoa), store.clone(), cfg);
+        let mut a = FrameAnalyzer::new("cam", Box::new(FrameDiffMotionDetector::new(0.002, 0.85, 10_000, 1.0, 0)), Arc::new(Pessoa), store.clone(), cfg);
         let calmo = quadro(64, 36, 100, None);
+        // O aquecimento do detector, parado.
+        for k in 0..=crate::analytics::motion::AQUECIMENTO as i64 {
+            a.feed(600 + k * 10, &calmo);
+        }
         a.feed(1000, &calmo);
+        // O vulto aparece e anda: o primeiro quadro só arma, o segundo confirma.
         a.feed(3000, &quadro(64, 36, 100, Some((0, 0, 4, 4, 250))));
-        a.feed(5000, &quadro(64, 36, 100, Some((0, 0, 4, 4, 250))));
+        a.feed(4000, &quadro(64, 36, 100, Some((1, 0, 5, 4, 250))));
+        a.feed(5000, &quadro(64, 36, 100, Some((2, 0, 6, 4, 250))));
         // 8 s parado (> merge_gap) fecha o movimento.
         a.feed(14_000, &calmo);
         // O primeiro evento de movimento fechou quando o parado passou de 8 s.
         let evs = store.0.lock().unwrap().clone();
         let m = evs.iter().find(|e| e.name == MOTION_NAME).expect("movimento");
-        assert_eq!((m.start_ms, m.end_ms), (3000, 5000));
+        assert_eq!((m.start_ms, m.end_ms), (4000, 5000));
         a.flush();
         let evs = store.0.lock().unwrap().clone();
         let p = evs.iter().find(|e| e.name == "person").expect("pessoa");

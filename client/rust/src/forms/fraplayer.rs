@@ -16,7 +16,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::estado::{self, Dia};
-use crate::generated::principal::{Ir, Volta, navegar};
+use crate::generated::principal::{Ir, navegar};
 use crate::generated::{FraPlayer, FraPosicoes, FraPtz, FraRegua};
 use crate::motor::{Entrega, Evento, Tocador};
 use crate::{nucleo, texto};
@@ -24,8 +24,6 @@ use crate::{nucleo, texto};
 const ZOOM_MIN: f32 = 1.0;
 const ZOOM_MAX: f32 = 8.0;
 const MINUTO_MS: i64 = 60_000;
-/// A sintonia abre na janela que termina NA posição (3 minutos).
-const JANELA_MOV_MS: i64 = 180_000;
 
 #[derive(Default)]
 pub struct Data {
@@ -946,8 +944,7 @@ impl FraPlayer {
                 (d0, d0 + 86_400_000)
             }
         };
-        let caminho = nucleo::api(&format!("/ui/events?camera={}&fromMs={de}&toMs={ate}", nucleo::enc(&self.data.camera)), &self.data.escopo);
-        navegar(ui, sender, Ir::Web { titulo: "Eventos".into(), caminho, volta: Volta::Player });
+        navegar(ui, sender, Ir::Eventos { camera: self.data.camera.clone(), escopo: self.data.escopo.clone(), de, ate });
     }
 
     pub fn tmrOcultar_timer(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
@@ -987,14 +984,4 @@ impl FraPlayer {
     }
 
 
-}
-
-/// A sintonia da detecção, aberta do player, começa no trecho que estava na tela.
-#[allow(dead_code)]
-pub fn caminho_sintonia(camera: &str, pos: i64, escopo: &str) -> String {
-    let mut u = format!("/ui/motion?camera={}", nucleo::enc(camera));
-    if pos > 0 {
-        u.push_str(&format!("&fromMs={}&toMs={pos}", pos - JANELA_MOV_MS));
-    }
-    nucleo::api(&u, escopo)
 }
