@@ -3,16 +3,19 @@ VMS - servidor (Windows 64 bits)
 Rodar: vmsserver.exe. Tudo fica nesta pasta: o banco (vmsserver.db), as
 gravacoes (recordings\) e o cache. Copie a pasta inteira para mudar de maquina.
 
-Uma porta so (8554): a interface web em http://<maquina>:8554 e o ao vivo em
-rtsp://<maquina>:8554/live/<camera>.
+Uma porta so (8554): a API do app Myopsee em http://<maquina>:8554 e o ao vivo
+em rtsp://<maquina>:8554/live/<camera>. Nao ha interface web: tudo e feito pelo
+app (Windows ou Android).
 
-Primeiro acesso: abra http://localhost:8554 NESTA maquina e defina o usuario e
-a senha. Depois cadastre as cameras pela interface.
+Primeiro acesso: rode o app Myopsee NESTA maquina, adicione o servidor
+http://localhost:8554 e defina a senha em Parametros > Senha do servidor.
+Enquanto nao houver senha, so esta maquina entra. Depois cadastre as cameras
+pelo app (Cameras do servidor).
 
 Para importar uma configuracao pronta: coloque o vmsserver.json nesta pasta antes
 de rodar pela primeira vez; as cameras e os parametros sao importados.
 
-Deteccao de objetos: em Parametros, analytics.modelPath = yolo26s.onnx (o
+Deteccao de objetos: nos parametros do servidor, analytics.modelPath = yolo26s.onnx (o
 modelo ja esta nesta pasta). Vazio, so a deteccao de movimento roda.
 
 As DLLs: FFmpeg (avcodec, avutil, swscale, swresample, libx264, zlib) para as
