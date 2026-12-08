@@ -857,6 +857,8 @@ dependencies = [
  "serde_json",
  "sha2",
  "vms-core",
+ "windows",
+ "windows-core",
 ]
 
 [[package]]

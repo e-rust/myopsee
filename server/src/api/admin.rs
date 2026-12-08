@@ -106,6 +106,14 @@ impl ApiRouter {
         Response::json(&json!({ "saved": gravadas, "unknown": recusadas, "note": note }))
     }
 
+    /// As webcams deste computador, para cadastrar como `webcam://<nome>`, e
+    /// os microfones (`?mic=<nome>` escolhe outro que não o automático).
+    pub(super) fn webcams(&self) -> Response {
+        let nomes = crate::webcam::listar();
+        let lista: Vec<Value> = nomes.iter().map(|n| json!({ "name": n, "url": format!("{}{n}", crate::webcam::ESQUEMA) })).collect();
+        Response::json(&json!({ "webcams": lista, "microfones": crate::webcam::listar_mics() }))
+    }
+
     /// O cadastro inteiro, sem senhas (`temSenha` diz se há uma).
     pub(super) fn config_cameras_get(&self) -> Response {
         let Some(db) = self.db() else { return Response::error(503, "banco indisponivel") };

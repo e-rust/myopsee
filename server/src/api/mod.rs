@@ -231,6 +231,7 @@ impl ApiRouter {
         }
         match path.as_str() {
             "/api/cameras" => self.cameras_list(),
+            "/api/webcams" => self.webcams(),
             "/api/days" => self.days(req),
             "/api/segments" => self.segments(req),
             "/api/media" => self.media_route(req),

@@ -25,6 +25,7 @@ pub mod repair;
 pub mod retention;
 pub mod rtsp;
 pub mod thumbs;
+pub mod webcam;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
@@ -90,8 +91,16 @@ fn montar_supervisor(app: &AppConfig, storage: &Path, cam: &CameraEntry, hub: Op
     if let Some(h) = hub {
         sinks.push(Arc::new(LiveSink { stream: h.get_or_create(&cam.name), publish_audio: cam.record_audio }));
     }
-    let factory = Arc::new(DefaultFactory { log: log.clone(), clock: clock.clone(), sink: Some(Arc::new(FanoutSink(sinks))) });
-    log.info("composition", &format!("camera \"{}\": {}, gravando", cam.name, if cfg.is_dvrip() { "dvrip" } else { "rtsp" }));
+    let padrao = DefaultFactory { log: log.clone(), clock: clock.clone(), sink: Some(Arc::new(FanoutSink(sinks))) };
+    let factory = Arc::new(webcam::ServerFactory { padrao });
+    let tipo = if webcam::is_webcam(&cfg.url) {
+        "webcam"
+    } else if cfg.is_dvrip() {
+        "dvrip"
+    } else {
+        "rtsp"
+    };
+    log.info("composition", &format!("camera \"{}\": {tipo}, gravando", cam.name));
     Some(Supervisor::start(cfg, log.clone(), clock.clone(), factory))
 }
 

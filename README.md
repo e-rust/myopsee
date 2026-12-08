@@ -55,6 +55,15 @@ cargo run --release -p vmsserver [caminho\vmsserver.json]
   Depois o app entra com Basic em cada pedido.
 - Caminhos relativos (`storageDir`, `analytics.modelPath`) resolvem a partir do
   executável, não do diretório de trabalho (serviço do Windows roda em System32).
+- Webcam do computador do servidor (só no Windows): cadastre a câmera com o
+  endereço `webcam://<nome>` (`/api/webcams` lista os nomes; `webcam://0` é a
+  primeira). Opcionais: `?w=1280&h=720&fps=15&kbps=1500&mic=<microfone>`. O
+  Media Foundation captura e o codificador H.264 do Windows comprime
+  (`server/src/webcam.rs`); daí em diante é uma câmera como as outras. Se o
+  Media Foundation não abre a webcam (drivers antigos), vai pelo DirectShow;
+  `api=ds` força esse caminho. O som
+  vem do microfone com o nome da webcam (senão o primeiro; `mic=-` desliga) e
+  vai em G.711 A-law a 8 kHz, o que o app toca.
 - Miniaturas (`/api/thumb`) e análise de movimento precisam das DLLs do FFmpeg
   (`avcodec-61.dll`, `avutil-59.dll`, `swscale-8.dll`) ao lado do exe; sem elas
   o servidor sobe igual, sem esses recursos.

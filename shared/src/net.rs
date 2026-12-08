@@ -244,6 +244,10 @@ pub fn select_endpoint(urls: &[(&str, &str)], log: &dyn Logger, tag: &str, timeo
         if url.trim().is_empty() {
             continue;
         }
+        // A webcam do próprio computador: não há o que sondar.
+        if url.trim().get(..9).is_some_and(|s| s.eq_ignore_ascii_case("webcam://")) {
+            return Some(i);
+        }
         let Some((h, p)) = host_port_of_url(url) else { continue };
         if host_reachable(&h, p, timeout_ms) {
             log.info(tag, &format!("conexao por \"{name}\" ({h}:{p} responde)"));

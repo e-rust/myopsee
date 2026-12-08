@@ -22,6 +22,17 @@ Movimento que nao interessa (arvore ao vento, lampada com insetos, rua do vizinh
 no app, Deteccao de movimento > Marcar zonas ignoradas; arraste sobre a imagem da
 camera e toque em Aplicar no servidor. Vale na hora, so para aquela camera.
 
+Webcam desta maquina como camera: cadastre no app uma camera com o endereco
+webcam://<nome da webcam> (ex.: webcam://Logitech C920; webcam://0 e a primeira).
+Opcional no fim: ?w=1280&h=720&fps=15 (tamanho e quadros por segundo). Grava em
+H.264, com o som do microfone que tem o nome da webcam (senao o primeiro do
+Windows); ?mic=<nome do microfone> escolhe outro e ?mic=- grava sem som. Com
+varios: webcam://Logitech C920?fps=10&mic=Realtek. A webcam e o microfone ficam
+so com o servidor enquanto ele roda; no Windows, Configuracoes > Privacidade >
+Camera e Microfone precisam deixar aplicativos da area de trabalho usa-los.
+Webcam antiga que o Windows nao abre pelo caminho novo vai sozinha pelo
+DirectShow (como nos navegadores); ?api=ds forca esse caminho.
+
 As DLLs: FFmpeg (avcodec, avutil, swscale, swresample, libx264, zlib) para as
 miniaturas e a analise; onnxruntime para a deteccao; MSVCP140/VCRUNTIME140 sao
 o runtime do Visual C++ que essas DLLs usam.
