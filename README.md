@@ -62,6 +62,9 @@ cargo run --release -p vmsserver [caminho\vmsserver.json]
   (YOLO26 end-to-end, YOLOv8/11 ou YOLOv5) e `analytics.onnxDll` o
   `onnxruntime.dll` (com o runtime do VC++ na mesma pasta). Sem um dos dois a
   análise segue só com movimento. `analytics.classes` filtra os rótulos.
+- Zonas ignoradas pelo movimento, por câmera (árvore ao vento, lâmpada com
+  insetos): marcadas no app (Detecção de movimento → Marcar zonas ignoradas),
+  guardadas em `analytics.zones.<câmera>` e servidas por `/api/motion/zones`.
 
 ## App
 

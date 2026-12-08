@@ -73,6 +73,27 @@ struct Curva {
     cena: f64,
     /// O tamanho da imagem à vista (para achar onde ela fica com `contain`).
     img: (f32, f32),
+    /// As zonas ignoradas da câmera (esquerda, topo, direita, baixo em 0..1 do quadro).
+    zonas: Vec<(f32, f32, f32, f32)>,
+    /// A zona sendo arrastada agora: (x0, y0, x1, y1) em 0..1.
+    arraste: Option<(f32, f32, f32, f32)>,
+}
+
+/// Onde a imagem fica dentro de `r` com `contain`: (x, y, largura, altura). Sem imagem
+/// ainda, a proporção 16:9 das câmeras.
+fn area_da_imagem(r: RectF, img: (f32, f32)) -> RectF {
+    let img = if img.0 > 0.0 && img.1 > 0.0 { img } else { (16.0, 9.0) };
+    let k = (r.width / img.0).min(r.height / img.1);
+    let (lw, lh) = (img.0 * k, img.1 * k);
+    RectF { x: r.x + (r.width - lw) / 2.0, y: r.y + (r.height - lh) / 2.0, width: lw, height: lh }
+}
+
+/// As zonas no formato que a rota do ensaio aceita: `l,t,r,b;...`, ou `-` para nenhuma.
+fn zonas_texto(z: &[(f32, f32, f32, f32)]) -> String {
+    if z.is_empty() {
+        return "-".into();
+    }
+    z.iter().map(|(l, t, r, b)| format!("{l:.4},{t:.4},{r:.4},{b:.4}")).collect::<Vec<_>>().join(";")
 }
 
 impl Curva {
@@ -143,18 +164,27 @@ fn pintar_curva(c: &mut dyn Canvas, r: RectF, g: &Curva) {
     }
 }
 
-/// A caixa do que mudou, por cima do quadro, onde a imagem fica com `contain`.
+/// Por cima do quadro, onde a imagem fica com `contain`: as zonas ignoradas (hachura
+/// vermelha), a que está sendo arrastada e a caixa do que mudou.
 fn pintar_caixa(c: &mut dyn Canvas, r: RectF, g: &Curva) {
-    let Some(a) = g.sel.and_then(|i| g.amostras.get(i)) else { return };
-    let Some((cl, ct, cr, cb)) = a.caixa else { return };
-    if g.classe(a) != Classe::Mexeu || g.img.0 <= 0.0 || g.img.1 <= 0.0 {
+    let a = area_da_imagem(r, g.img);
+    let ret = |(l, t, rr, b): (f32, f32, f32, f32)| RectF { x: a.x + l * a.width, y: a.y + t * a.height, width: (rr - l) * a.width, height: (b - t) * a.height };
+    let borda = Stroke::new(Brush::Solid(Color::rgb(0xff, 0x6b, 0x6b)), 1.5);
+    for z in &g.zonas {
+        c.fill_rect(ret(*z), 0.0, &Brush::Solid(Color::rgba(0xff, 0x40, 0x40, 0x55)));
+        c.stroke_rect(ret(*z), 0.0, &borda);
+    }
+    if let Some((x0, y0, x1, y1)) = g.arraste {
+        let z = (x0.min(x1), y0.min(y1), x0.max(x1), y0.max(y1));
+        c.fill_rect(ret(z), 0.0, &Brush::Solid(Color::rgba(0xff, 0x40, 0x40, 0x33)));
+        c.stroke_rect(ret(z), 0.0, &borda.clone().dashed(vec![5.0, 3.0]));
+    }
+    let Some(s) = g.sel.and_then(|i| g.amostras.get(i)) else { return };
+    let Some(caixa) = s.caixa else { return };
+    if g.classe(s) != Classe::Mexeu || g.img.0 <= 0.0 || g.img.1 <= 0.0 {
         return;
     }
-    let k = (r.width / g.img.0).min(r.height / g.img.1);
-    let (lw, lh) = (g.img.0 * k, g.img.1 * k);
-    let (mx, my) = (r.x + (r.width - lw) / 2.0, r.y + (r.height - lh) / 2.0);
-    let caixa = RectF { x: mx + cl * lw, y: my + ct * lh, width: (cr - cl) * lw, height: (cb - ct) * lh };
-    c.stroke_rect(caixa, 0.0, &Stroke::new(Brush::Solid(Color::rgb(0x7e, 0xe2, 0xa8)), 2.0));
+    c.stroke_rect(ret(caixa), 0.0, &Stroke::new(Brush::Solid(Color::rgb(0x7e, 0xe2, 0xa8)), 2.0));
 }
 
 /// Largura e altura de um JPEG, pelo cabeçalho do quadro (SOF0..SOF3).
@@ -198,8 +228,11 @@ pub struct Data {
     versao: i64,
     ocupado: bool,
     geracao: u64,
+    /// Marcando zonas: o toque sobre a imagem desenha em vez de passar.
+    marcando: bool,
 }
 
+#[allow(non_snake_case)]
 impl FraDeteccao {
     /// Abre a sintonia de `camera`; com `de`/`ate`, o trecho já vem escolhido (de um evento,
     /// do player). Nada é analisado sozinho: analisar é coisa que se pede.
@@ -254,6 +287,81 @@ impl FraDeteccao {
         });
         self.carregar_ajustes(ui);
         self.mostrar_valores(ui);
+        self.marcar(ui, false);
+        self.carregar_zonas(ui);
+    }
+
+    /// As zonas ignoradas que o servidor tem para a câmera escolhida.
+    fn carregar_zonas(&mut self, ui: &mut Ui) {
+        {
+            let mut g = self.data.curva.borrow_mut();
+            g.zonas.clear();
+            g.arraste = None;
+        }
+        self.resumo_zonas(ui);
+        if self.data.camera.is_empty() {
+            return;
+        }
+        let uri = nucleo::api(&format!("/api/motion/zones?camera={}", nucleo::enc(&self.data.camera)), &self.data.escopo);
+        let (ger, cam) = (self.data.geracao, self.data.camera.clone());
+        nucleo::pedir::<FraDeteccao>(ui, self.form.id, "GET", uri, Vec::new(), move |f, ui, r| {
+            if f.data.geracao != ger || f.data.camera != cam || r.status != 200 {
+                return;
+            }
+            let j = r.json_value();
+            let n = |z: &Value, k: &str| z[k].as_f64().unwrap_or(0.0) as f32;
+            f.data.curva.borrow_mut().zonas = j["zones"].as_array().map(|a| a.iter().map(|z| (n(z, "l"), n(z, "t"), n(z, "r"), n(z, "b"))).collect()).unwrap_or_default();
+            f.resumo_zonas(ui);
+            f.repintar(ui);
+        });
+    }
+
+    fn resumo_zonas(&mut self, ui: &mut Ui) {
+        let n = self.data.curva.borrow().zonas.len();
+        let t = if self.data.marcando {
+            "Arraste sobre a imagem para cobrir o que não deve contar como movimento (árvore ao vento, lâmpada com insetos); toque numa zona para tirá-la.".to_owned()
+        } else {
+            match n {
+                0 => String::new(),
+                1 => "1 zona ignorada".to_owned(),
+                n => format!("{n} zonas ignoradas"),
+            }
+        };
+        self.lblZonas.set_text(ui, &t);
+    }
+
+    /// Liga ou desliga o modo de marcar zonas. Para marcar é preciso ver a câmera: sem
+    /// quadro na tela, pede o do início do trecho.
+    fn marcar(&mut self, ui: &mut Ui, ligar: bool) {
+        self.data.marcando = ligar;
+        self.btnZonas.set_text(ui, if ligar { "Pronto" } else { "Marcar zonas ignoradas" });
+        self.btnLimparZonas.set_visible(ui, ligar);
+        if let Some(b) = ui.control_mut(self.pnlCaixa.id) {
+            b.set_hit_test(ligar);
+        }
+        self.data.curva.borrow_mut().arraste = None;
+        self.resumo_zonas(ui);
+        self.repintar(ui);
+        let sem_imagem = self.data.curva.borrow().img.0 <= 0.0;
+        if ligar && sem_imagem {
+            if let Some(ms) = self.inicio(ui) {
+                self.pedir_quadro(ui, ms, None);
+            }
+        }
+    }
+
+    /// Um ponto do painel em 0..1 da imagem.
+    fn ponto_na_imagem(&self, ui: &Ui, p: PointF) -> (f32, f32) {
+        let (w, h) = crate::tamanho(ui, self.pnlCaixa.id);
+        let a = area_da_imagem(RectF { x: 0.0, y: 0.0, width: w, height: h }, self.data.curva.borrow().img);
+        (((p.x - a.x) / a.width.max(1.0)).clamp(0.0, 1.0), ((p.y - a.y) / a.height.max(1.0)).clamp(0.0, 1.0))
+    }
+
+    /// As zonas mudaram: valem no próximo Analisar e só vão ao servidor no Aplicar.
+    fn zonas_mudaram(&mut self, ui: &mut Ui) {
+        self.resumo_zonas(ui);
+        self.repintar(ui);
+        self.msg(ui, "zonas alteradas: Analisar mostra o efeito; Aplicar no servidor grava", false);
     }
 
     fn limpar_quadro(&mut self, ui: &mut Ui) {
@@ -271,8 +379,11 @@ impl FraDeteccao {
         ui.on_paint(self.pnlCurva.id, move |c, ctx, _| pintar_curva(c, ctx.rect, &g.borrow()));
         let g = self.data.curva.clone();
         ui.on_paint(self.pnlCaixa.id, move |c, ctx, _| pintar_caixa(c, ctx.rect, &g.borrow()));
-        if let Some(b) = ui.control_mut(self.pnlCurva.id) {
-            b.set_pan_on_touch(false);
+        // Arrastar na curva e na imagem é gesto da tela, não rolagem.
+        for id in [self.pnlCurva.id, self.pnlCaixa.id] {
+            if let Some(b) = ui.control_mut(id) {
+                b.set_pan_on_touch(false);
+            }
         }
     }
 
@@ -438,10 +549,16 @@ impl FraDeteccao {
         };
         self.selo(ui);
         self.repintar(ui);
+        self.pedir_quadro(ui, ms, Some(i));
+    }
+
+    /// A miniatura do servidor no instante `ms`; `sel`, o quadro da curva que a pediu (se
+    /// outro foi escolhido enquanto isso, esta chega tarde e não entra).
+    fn pedir_quadro(&mut self, ui: &mut Ui, ms: i64, sel: Option<usize>) {
         let uri = nucleo::api(&format!("/api/thumb?camera={}&ms={ms}", nucleo::enc(&self.data.camera)), &self.data.escopo);
         let ger = self.data.geracao;
         nucleo::pedir::<FraDeteccao>(ui, self.form.id, "GET", uri, Vec::new(), move |f, ui, r| {
-            if f.data.geracao != ger || f.data.curva.borrow().sel != Some(i) {
+            if f.data.geracao != ger || f.data.curva.borrow().sel != sel {
                 return;
             }
             if r.status != 200 || r.body.is_empty() {
@@ -476,10 +593,11 @@ impl FraDeteccao {
         };
         let uri = nucleo::api(
             &format!(
-                "/api/motion/probe?camera={}&fromMs={de}&toMs={ate}&stepMs={passo}&threshold={lim}&sceneThreshold={cena}&gridScale={}&cellDelta={}",
+                "/api/motion/probe?camera={}&fromMs={de}&toMs={ate}&stepMs={passo}&threshold={lim}&sceneThreshold={cena}&gridScale={}&cellDelta={}&zones={}",
                 nucleo::enc(&self.data.camera),
                 self.grade(ui),
-                self.tbDelta.value(ui).round() as i64
+                self.tbDelta.value(ui).round() as i64,
+                nucleo::enc(&zonas_texto(&self.data.curva.borrow().zonas))
             ),
             &self.data.escopo,
         );
@@ -542,6 +660,25 @@ impl FraDeteccao {
             f.escolher(ui, 0);
         });
     }
+
+    /// Depois dos parâmetros, as zonas da câmera: na rota delas, que também avisa a análise.
+    fn gravar_zonas(&mut self, ui: &mut Ui, antes: String, erro: bool) {
+        let zonas: Vec<Value> = self.data.curva.borrow().zonas.iter().map(|(l, t, r, b)| json!({ "l": l, "t": t, "r": r, "b": b })).collect();
+        let corpo = json!({ "camera": self.data.camera, "zones": zonas });
+        let uri = nucleo::api("/api/motion/zones", &self.data.escopo);
+        nucleo::pedir::<FraDeteccao>(ui, self.form.id, "POST", uri, corpo.to_string().into_bytes(), move |f, ui, r| match nucleo::json_ou_erro(&r) {
+            Ok(j) => {
+                let n = j["saved"].as_i64().unwrap_or(0);
+                let z = match n {
+                    0 => "sem zonas ignoradas".to_owned(),
+                    1 => "1 zona ignorada".to_owned(),
+                    n => format!("{n} zonas ignoradas"),
+                };
+                f.msg(ui, &format!("{antes}  ·  {z} em {}", f.data.camera), erro);
+            }
+            Err((_, e)) => f.msg(ui, &format!("{antes}  ·  as zonas não foram gravadas: {e}"), true),
+        });
+    }
 }
 
 // Os handlers têm o nome do componente (`btnSalvar_click`).
@@ -561,6 +698,21 @@ impl FraDeteccao {
                 self.data.camera = n;
                 estado::com(|e| e.cam_atual = self.data.camera.clone());
                 self.inicio_padrao(ui);
+                // Outra câmera, outra imagem e outras zonas.
+                {
+                    let mut g = self.data.curva.borrow_mut();
+                    g.amostras.clear();
+                    g.sel = None;
+                    g.img = (0.0, 0.0);
+                }
+                self.limpar_quadro(ui);
+                self.resumo(ui);
+                self.carregar_zonas(ui);
+                if self.data.marcando {
+                    if let Some(ms) = self.inicio(ui) {
+                        self.pedir_quadro(ui, ms, None);
+                    }
+                }
             }
         }
     }
@@ -627,6 +779,7 @@ impl FraDeteccao {
                 t.push_str(&format!("  ·  {} recusados: {}", recusadas.len(), recusadas.join(", ")));
             }
             f.msg(ui, &t, !recusadas.is_empty());
+            f.gravar_zonas(ui, t, !recusadas.is_empty());
         });
     }
 
@@ -642,5 +795,62 @@ impl FraDeteccao {
             g.amostras.iter().enumerate().min_by_key(|(_, a)| (a.ms - ms).abs()).map_or(0, |(i, _)| i)
         };
         self.escolher(ui, i);
+    }
+
+    /// Marcando zonas: o dedo começa um retângulo ali.
+    pub fn pnlCaixa_down(&mut self, ui: &mut Ui, sender: crate::generated::Panel, value: aylis::prelude::PointerEvent) {
+        let _ = sender;
+        if !self.data.marcando {
+            return;
+        }
+        let (x, y) = self.ponto_na_imagem(ui, value.position);
+        self.data.curva.borrow_mut().arraste = Some((x, y, x, y));
+        self.repintar(ui);
+    }
+
+    pub fn pnlCaixa_move(&mut self, ui: &mut Ui, sender: crate::generated::Panel, value: aylis::prelude::PointerEvent) {
+        let _ = sender;
+        if self.data.curva.borrow().arraste.is_none() {
+            return;
+        }
+        let (x, y) = self.ponto_na_imagem(ui, value.position);
+        if let Some(a) = self.data.curva.borrow_mut().arraste.as_mut() {
+            (a.2, a.3) = (x, y);
+        }
+        self.repintar(ui);
+    }
+
+    /// Soltou: um retângulo de verdade vira zona; um toque (quase sem arrastar) tira a
+    /// zona que estiver debaixo dele.
+    pub fn pnlCaixa_up(&mut self, ui: &mut Ui, sender: crate::generated::Panel, value: aylis::prelude::PointerEvent) {
+        let _ = sender;
+        let Some((x0, y0, _, _)) = self.data.curva.borrow_mut().arraste.take() else { return };
+        let (x1, y1) = self.ponto_na_imagem(ui, value.position);
+        {
+            let mut g = self.data.curva.borrow_mut();
+            if (x1 - x0).abs() < 0.02 && (y1 - y0).abs() < 0.02 {
+                if let Some(i) = g.zonas.iter().rposition(|&(l, t, r, b)| x1 >= l && x1 <= r && y1 >= t && y1 <= b) {
+                    g.zonas.remove(i);
+                }
+            } else {
+                g.zonas.push((x0.min(x1), y0.min(y1), x0.max(x1), y0.max(y1)));
+            }
+        }
+        self.zonas_mudaram(ui);
+    }
+
+    pub fn btnZonas_click(&mut self, ui: &mut Ui, sender: crate::generated::Button) {
+        let _ = sender;
+        let ligar = !self.data.marcando;
+        self.marcar(ui, ligar);
+    }
+
+    pub fn btnLimparZonas_click(&mut self, ui: &mut Ui, sender: crate::generated::Button) {
+        let _ = sender;
+        if self.data.curva.borrow().zonas.is_empty() {
+            return;
+        }
+        self.data.curva.borrow_mut().zonas.clear();
+        self.zonas_mudaram(ui);
     }
 }

@@ -48,6 +48,10 @@ pub struct FraDeteccao {
     pub pnlCaixa: Panel,
     pub pnlSelo: Panel,
     pub lblSelo: Label,
+    pub layZonas: Layout,
+    pub btnZonas: Button,
+    pub btnLimparZonas: Button,
+    pub lblZonas: Label,
     pub data: super::fradeteccao::Data,
 }
 
@@ -100,6 +104,10 @@ pub struct FraDeteccaoComponents {
     pub pnlCaixa: Panel,
     pub pnlSelo: Panel,
     pub lblSelo: Label,
+    pub layZonas: Layout,
+    pub btnZonas: Button,
+    pub btnLimparZonas: Button,
+    pub lblZonas: Label,
 }
 
 impl std::ops::Deref for FraDeteccao {
@@ -161,6 +169,10 @@ impl FraDeteccao {
             pnlCaixa: Panel { id: handles::resolve(ui, root, "pnlCaixa", "Panel", &mut problems) },
             pnlSelo: Panel { id: handles::resolve(ui, root, "pnlSelo", "Panel", &mut problems) },
             lblSelo: Label { id: handles::resolve(ui, root, "lblSelo", "Label", &mut problems) },
+            layZonas: Layout { id: handles::resolve(ui, root, "layZonas", "Layout", &mut problems) },
+            btnZonas: Button { id: handles::resolve(ui, root, "btnZonas", "Button", &mut problems) },
+            btnLimparZonas: Button { id: handles::resolve(ui, root, "btnLimparZonas", "Button", &mut problems) },
+            lblZonas: Label { id: handles::resolve(ui, root, "lblZonas", "Label", &mut problems) },
             data: Default::default(),
         };
         if !problems.is_empty() {
@@ -212,6 +224,10 @@ impl FraDeteccao {
             pnlCaixa: instance.pnlCaixa,
             pnlSelo: instance.pnlSelo,
             lblSelo: instance.lblSelo,
+            layZonas: instance.layZonas,
+            btnZonas: instance.btnZonas,
+            btnLimparZonas: instance.btnLimparZonas,
+            lblZonas: instance.lblZonas,
         }));
         Ok(Box::new(instance))
     }
@@ -272,6 +288,8 @@ impl FraDeteccao {
             "btnVoltar" => Some(self.btnVoltar),
             "btnAnalisar" => Some(self.btnAnalisar),
             "btnAplicar" => Some(self.btnAplicar),
+            "btnZonas" => Some(self.btnZonas),
+            "btnLimparZonas" => Some(self.btnLimparZonas),
             _ => None,
         }
     }
@@ -341,6 +359,7 @@ impl FraDeteccao {
             "lblRefazer" => Some(self.lblRefazer),
             "lblMsg" => Some(self.lblMsg),
             "lblSelo" => Some(self.lblSelo),
+            "lblZonas" => Some(self.lblZonas),
             _ => None,
         }
     }
@@ -361,6 +380,7 @@ impl FraDeteccao {
             "layGrade" => Some(self.layGrade),
             "layPasso" => Some(self.layPasso),
             "layAcoes" => Some(self.layAcoes),
+            "layZonas" => Some(self.layZonas),
             _ => None,
         }
     }

@@ -385,7 +385,10 @@
             "fill": "transparent",
             "radius": 0,
             "align": "client",
-            "hit_test": false
+            "hit_test": false,
+            "on_pointer_down": "pnlCaixa_down",
+            "on_pointer_up": "pnlCaixa_up",
+            "on_pointer_move": "pnlCaixa_move"
           },
           {
             "class": "Panel",
@@ -407,6 +410,54 @@
                 "font_weight": "semibold"
               }
             ]
+          }
+        ]
+      },
+      {
+        "class": "Layout",
+        "name": "layZonas",
+        "height": 48,
+        "align": "top",
+        "padding": [12, 4],
+        "children": [
+          {
+            "class": "Button",
+            "name": "btnZonas",
+            "text": "Marcar zonas ignoradas",
+            "left": 8,
+            "top": 8,
+            "width": 204,
+            "height": 40,
+            "align": "left",
+            "margins": [0, 0, 8, 0],
+            "auto_size": true,
+            "style": "outline",
+            "on_click": "btnZonas_click"
+          },
+          {
+            "class": "Button",
+            "name": "btnLimparZonas",
+            "text": "Limpar",
+            "left": 8,
+            "top": 8,
+            "width": 81,
+            "height": 40,
+            "align": "left",
+            "margins": [0, 0, 12, 0],
+            "visible": false,
+            "auto_size": true,
+            "style": "outline",
+            "on_click": "btnLimparZonas_click"
+          },
+          {
+            "class": "Label",
+            "name": "lblZonas",
+            "wrap": true,
+            "color": "text_muted",
+            "left": 8,
+            "top": 8,
+            "align": "client",
+            "font_size": 12
           }
         ]
       }

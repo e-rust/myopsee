@@ -221,6 +221,9 @@ impl ApiRouter {
             "/api/config/cameras" if m == "DELETE" => return self.config_cameras_delete(req),
             "/api/config/cameras" if m == "GET" || m == "HEAD" => return self.config_cameras_get(),
             "/api/config/cameras" => return Response::error(405, "use GET, POST ou DELETE"),
+            "/api/motion/zones" if m == "POST" => return self.zonas_post(req),
+            "/api/motion/zones" if m == "GET" || m == "HEAD" => return self.zonas_get(req),
+            "/api/motion/zones" => return Response::error(405, "use GET ou POST"),
             _ => {}
         }
         if m != "GET" && m != "HEAD" {

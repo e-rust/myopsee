@@ -29,6 +29,8 @@ pub struct FrameAnalyzer {
 impl FrameAnalyzer {
     pub fn new(camera: &str, motion: Box<dyn MotionDetector>, objects: Arc<dyn ObjectDetector>, store: Arc<dyn EventStore>, cfg: AnalyticsConfig) -> Self {
         let wanted = (!cfg.classes.is_empty()).then(|| cfg.classes.iter().map(|c| c.trim().to_lowercase()).collect());
+        let mut motion = motion;
+        motion.ignorar(cfg.zonas_de(camera));
         Self { camera: camera.into(), motion, objects, store, cfg, wanted, open: HashMap::new(), last_object_ms: 0, closed: 0 }
     }
 
@@ -85,6 +87,7 @@ impl FrameAnalyzer {
     pub fn ajustar(&mut self, cfg: &AnalyticsConfig) {
         self.cfg = cfg.clone();
         self.motion.ajustar(cfg.motion_threshold as f32, cfg.scene_change_threshold as f32, cfg.grid_scale as f32, cfg.cell_delta as i32);
+        self.motion.ignorar(cfg.zonas_de(&self.camera));
     }
 
     pub fn feed(&mut self, ms: i64, img: &RgbImage) {

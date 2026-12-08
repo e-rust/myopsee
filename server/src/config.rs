@@ -133,6 +133,21 @@ pub struct AnalyticsConfig {
     pub object_idle_interval_ms: i64,
     pub object_threshold: f64,
     pub classes: Vec<String>,
+    /// Zonas ignoradas pelo movimento, por câmera (nome em minúsculas).
+    pub zonas: std::collections::HashMap<String, Vec<crate::analytics::EventBox>>,
+}
+
+/// O ajuste que guarda as zonas ignoradas de uma câmera.
+pub fn chave_zonas(camera: &str) -> String {
+    format!("{ZONAS_PREFIXO}{}", camera.trim().to_lowercase())
+}
+
+pub const ZONAS_PREFIXO: &str = "analytics.zones.";
+
+impl AnalyticsConfig {
+    pub fn zonas_de(&self, camera: &str) -> &[crate::analytics::EventBox] {
+        self.zonas.get(&camera.trim().to_lowercase()).map_or(&[], Vec::as_slice)
+    }
 }
 
 impl Default for AnalyticsConfig {
@@ -154,6 +169,7 @@ impl Default for AnalyticsConfig {
             object_idle_interval_ms: 60_000,
             object_threshold: 0.35,
             classes: Vec::new(),
+            zonas: Default::default(),
         }
     }
 }
@@ -563,6 +579,12 @@ pub fn load_analytics(s: &Settings) -> AnalyticsConfig {
         object_idle_interval_ms: s.int("analytics.objectIdleIntervalMs", 60_000),
         object_threshold: s.num("analytics.objectThreshold", 0.35),
         classes: s.str("analytics.classes", "").split(',').map(|c| c.trim().to_lowercase()).filter(|c| !c.is_empty()).collect(),
+        zonas: s
+            .0
+            .iter()
+            .filter_map(|(k, v)| k.strip_prefix(ZONAS_PREFIXO).map(|cam| (cam.to_lowercase(), crate::analytics::EventBox::parse_lista(v))))
+            .filter(|(_, z)| !z.is_empty())
+            .collect(),
     };
     if x.grid_scale <= 0.0 || x.grid_scale > 1.0 {
         x.grid_scale = 1.0;

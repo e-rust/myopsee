@@ -26,6 +26,8 @@ pub struct ProbeParams {
     pub max_samples: usize,
     /// Guarda a grade crua do quadro mais próximo deste instante (0 = não).
     pub grade_ms: i64,
+    /// Zonas ignoradas (as da câmera, ou as que a tela está experimentando).
+    pub zonas: Vec<super::EventBox>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -66,6 +68,7 @@ impl MotionProbe {
         let to = p.to_ms.min(p.from_ms + MAX_WINDOW_MS);
         let max = if p.max_samples == 0 || p.max_samples > MAX_SAMPLES_HARD { MAX_SAMPLES_HARD } else { p.max_samples };
         let mut motion = FrameDiffMotionDetector::new(p.threshold, p.scene, step * 4, p.grid_scale, p.cell_delta);
+        motion.ignorar(&p.zonas);
         let push = |res: &mut ProbeResult, m: &mut FrameDiffMotionDetector, ms: i64, img: &crate::ffmpeg::RgbImage| {
             let r = m.feed(ms, img);
             talvez_guardar(res, p.grade_ms, m, ms);

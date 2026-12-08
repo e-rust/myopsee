@@ -207,7 +207,9 @@ impl RetentionSweeper {
     pub fn run_once(&self) -> RetentionResult {
         let now = vms_core::clock::unix_ms();
         let r = sweep(&self.dir, &self.policy, now, &free_space_of, &self.log);
-        if r.deleted > 0 {
+        // Sempre, não só quando esta passada apagou: vídeo também some por
+        // fora (pasta apagada à mão), e o que o descrevia tem de ir junto.
+        if r.oldest_kept_ms > 0 {
             prune_after(self.db.as_deref(), self.thumbs_dir.as_deref(), r.oldest_kept_ms, &self.log);
         }
         if let Some(db) = &self.db {

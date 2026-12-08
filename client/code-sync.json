@@ -31,9 +31,14 @@
     "fraCamerasServ.drCams_bind": 1,
     "fraCamerasServ.fraCamerasServ_resize": 1,
     "fraDeteccao.btnAnalisar_click": 1,
-    "fraDeteccao.btnAplicar_click": 1,
+    "fraDeteccao.btnAplicar_click": 2,
+    "fraDeteccao.btnLimparZonas_click": 1,
     "fraDeteccao.btnVoltar_click": 1,
-    "fraDeteccao.cbCamera_change": 1,
+    "fraDeteccao.btnZonas_click": 1,
+    "fraDeteccao.cbCamera_change": 2,
+    "fraDeteccao.pnlCaixa_down": 1,
+    "fraDeteccao.pnlCaixa_move": 1,
+    "fraDeteccao.pnlCaixa_up": 1,
     "fraDeteccao.pnlCurva_down": 1,
     "fraDeteccao.tbCena_change": 1,
     "fraDeteccao.tbDelta_change": 1,
@@ -168,8 +173,13 @@
         "fraCamerasServ/fraCamerasServ.on_resize": "fraCamerasServ_resize",
         "fraDeteccao/btnAnalisar.on_click": "btnAnalisar_click",
         "fraDeteccao/btnAplicar.on_click": "btnAplicar_click",
+        "fraDeteccao/btnLimparZonas.on_click": "btnLimparZonas_click",
         "fraDeteccao/btnVoltar.on_click": "btnVoltar_click",
+        "fraDeteccao/btnZonas.on_click": "btnZonas_click",
         "fraDeteccao/cbCamera.on_change": "cbCamera_change",
+        "fraDeteccao/pnlCaixa.on_pointer_down": "pnlCaixa_down",
+        "fraDeteccao/pnlCaixa.on_pointer_move": "pnlCaixa_move",
+        "fraDeteccao/pnlCaixa.on_pointer_up": "pnlCaixa_up",
         "fraDeteccao/pnlCurva.on_pointer_down": "pnlCurva_down",
         "fraDeteccao/segGrade.on_change": "segGrade_change",
         "fraDeteccao/segPasso.on_change": "segPasso_change",
@@ -440,15 +450,35 @@
           "seen": 1
         },
         "fraDeteccao.btnAplicar_click": {
-          "hash": "v2:3a819e1ee5478805",
+          "hash": "v2:5aea83d60c6f2aa1",
+          "seen": 2
+        },
+        "fraDeteccao.btnLimparZonas_click": {
+          "hash": "v2:dfd6282290c004e8",
           "seen": 1
         },
         "fraDeteccao.btnVoltar_click": {
           "hash": "v2:8c31f4c2da6eb763",
           "seen": 1
         },
+        "fraDeteccao.btnZonas_click": {
+          "hash": "v2:bf8cd40bc6f7862b",
+          "seen": 1
+        },
         "fraDeteccao.cbCamera_change": {
-          "hash": "v2:b619922c2a20b3cb",
+          "hash": "v2:d8f38143dd39acb2",
+          "seen": 2
+        },
+        "fraDeteccao.pnlCaixa_down": {
+          "hash": "v2:35fb9c650c166e06",
+          "seen": 1
+        },
+        "fraDeteccao.pnlCaixa_move": {
+          "hash": "v2:cd83bfe98eb7911e",
+          "seen": 1
+        },
+        "fraDeteccao.pnlCaixa_up": {
+          "hash": "v2:e156619f5103961c",
           "seen": 1
         },
         "fraDeteccao.pnlCurva_down": {
@@ -885,6 +915,7 @@
     "btnL",
     "btnLado",
     "btnLenta",
+    "btnLimparZonas",
     "btnMedia",
     "btnMenu",
     "btnMenuCfg",
@@ -973,6 +1004,7 @@
     "btnVelRapida",
     "btnVelocidade",
     "btnVoltar",
+    "btnZonas",
     "btnZoomMais",
     "btnZoomMenos",
     "cbCamera",
@@ -1201,6 +1233,7 @@
     "layTrecho",
     "layTudoTxt",
     "layVelocidade",
+    "layZonas",
     "layZoom",
     "laypinCam",
     "laypinTudo",
@@ -1300,6 +1333,7 @@
     "lblUrlAjuda",
     "lblUrlCam",
     "lblVazio",
+    "lblZonas",
     "linCam",
     "linCfg",
     "linDia",

@@ -53,6 +53,20 @@ pub struct EventBox {
 }
 
 impl EventBox {
+    /// `l,t,r,b;l,t,r,b...` (o formato guardado nos ajustes); o que não lê é pulado.
+    pub fn parse_lista(s: &str) -> Vec<EventBox> {
+        s.split(';')
+            .filter_map(|z| {
+                let v: Vec<f32> = z.split(',').filter_map(|n| n.trim().parse().ok()).collect();
+                (v.len() == 4).then(|| EventBox::new(v[0], v[1], v[2], v[3]).clamped()).filter(|b| !b.is_empty())
+            })
+            .collect()
+    }
+
+    pub fn texto_lista(zonas: &[EventBox]) -> String {
+        zonas.iter().map(|z| format!("{:.4},{:.4},{:.4},{:.4}", z.l, z.t, z.r, z.b)).collect::<Vec<_>>().join(";")
+    }
+
     pub fn new(l: f32, t: f32, r: f32, b: f32) -> Self {
         Self { l, t, r, b }
     }
@@ -110,6 +124,8 @@ pub trait MotionDetector: Send {
     fn feed(&mut self, ms: i64, img: &RgbImage) -> MotionResult;
     fn reset(&mut self);
     fn ajustar(&mut self, threshold: f32, scene: f32, grid_scale: f32, cell_delta: i32);
+    /// As zonas da câmera onde nada conta como movimento (0..1 do quadro).
+    fn ignorar(&mut self, zonas: &[EventBox]);
     /// A grade do último quadro (diagnóstico): (células, largura, altura).
     fn ultima_grade(&self) -> Option<(Vec<u8>, usize, usize)>;
 }

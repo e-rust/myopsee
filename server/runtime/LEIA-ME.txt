@@ -18,6 +18,10 @@ de rodar pela primeira vez; as cameras e os parametros sao importados.
 Deteccao de objetos: nos parametros do servidor, analytics.modelPath = yolo26s.onnx (o
 modelo ja esta nesta pasta). Vazio, so a deteccao de movimento roda.
 
+Movimento que nao interessa (arvore ao vento, lampada com insetos, rua do vizinho):
+no app, Deteccao de movimento > Marcar zonas ignoradas; arraste sobre a imagem da
+camera e toque em Aplicar no servidor. Vale na hora, so para aquela camera.
+
 As DLLs: FFmpeg (avcodec, avutil, swscale, swresample, libx264, zlib) para as
 miniaturas e a analise; onnxruntime para a deteccao; MSVCP140/VCRUNTIME140 sao
 o runtime do Visual C++ que essas DLLs usam.

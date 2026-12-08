@@ -206,4 +206,9 @@ pub fn register(ui: &mut Ui) {
     ui.register_handler("fraDeteccao.segPasso_change", aylis::prelude::instances::form_handler(FraDeteccao::segPasso_change));
     ui.register_handler("fraDeteccao.btnAplicar_click", aylis::prelude::instances::form_handler(FraDeteccao::btnAplicar_click));
     ui.register_handler("fraDeteccao.pnlCurva_down", aylis::prelude::instances::form_handler(FraDeteccao::pnlCurva_down));
+    ui.register_handler("fraDeteccao.pnlCaixa_down", aylis::prelude::instances::form_handler(FraDeteccao::pnlCaixa_down));
+    ui.register_handler("fraDeteccao.pnlCaixa_up", aylis::prelude::instances::form_handler(FraDeteccao::pnlCaixa_up));
+    ui.register_handler("fraDeteccao.pnlCaixa_move", aylis::prelude::instances::form_handler(FraDeteccao::pnlCaixa_move));
+    ui.register_handler("fraDeteccao.btnZonas_click", aylis::prelude::instances::form_handler(FraDeteccao::btnZonas_click));
+    ui.register_handler("fraDeteccao.btnLimparZonas_click", aylis::prelude::instances::form_handler(FraDeteccao::btnLimparZonas_click));
 }

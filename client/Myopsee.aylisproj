@@ -102,7 +102,8 @@
   "publish": {
     "app_name": "Myopsee",
     "version": "0.1.0",
-    "icon": "icon.png",
+    "icon": "assets/images/icone.png",
+    "icon_background": "#01184E",
     "android": {
       "abis": [
         "arm64-v8a",

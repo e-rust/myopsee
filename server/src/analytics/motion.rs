@@ -19,6 +19,10 @@
 //!    quadro anterior. Ruído pisca num lugar e some; quem anda continua ali do
 //!    lado.
 //!
+//! 6. **Zonas ignoradas**, marcadas por câmera no app: árvore ao vento, a
+//!    lâmpada onde os insetos voam, a rua do vizinho. Dentro delas nada conta
+//!    como mexido (o fundo e o ruído continuam aprendendo ali).
+//!
 //! E ainda: quadro que muda quase INTEIRO é cena nova (luz, IR, câmera movida):
 //! refaz o fundo e não gera evento; salto no tempo zera a referência (a
 //! retomada da gravação não é movimento).
@@ -62,6 +66,9 @@ pub struct FrameDiffMotionDetector {
     cur: Vec<f32>,
     /// O que mexeu (nas manchas que valeram) no quadro anterior.
     antes: Vec<bool>,
+    /// As zonas ignoradas (0..1 do quadro) e, na grade atual, as células dentro delas.
+    zonas: Vec<EventBox>,
+    ignorada: Vec<bool>,
     has_bg: bool,
     /// Quadros que o σ já viu desde que começou (para o aquecimento).
     aprendidos: u32,
@@ -93,6 +100,8 @@ impl FrameDiffMotionDetector {
             sigma: Vec::new(),
             cur: Vec::new(),
             antes: Vec::new(),
+            zonas: Vec::new(),
+            ignorada: Vec::new(),
             has_bg: false,
             aprendidos: 0,
             last_ms: 0,
@@ -122,7 +131,19 @@ impl FrameDiffMotionDetector {
             self.antes = vec![false; n];
             self.has_bg = false;
             self.aprendidos = 0;
+            self.marcar_zonas();
         }
+    }
+
+    /// Uma célula é ignorada se o centro dela cai numa zona.
+    fn marcar_zonas(&mut self) {
+        let (w, h) = (self.gw, self.gh);
+        self.ignorada = (0..w * h)
+            .map(|i| {
+                let (cx, cy) = (((i % w) as f32 + 0.5) / w as f32, ((i / w) as f32 + 0.5) / h as f32);
+                self.zonas.iter().any(|z| cx >= z.l && cx < z.r && cy >= z.t && cy < z.b)
+            })
+            .collect();
     }
 
     fn cells(&self) -> usize {
@@ -241,7 +262,7 @@ impl MotionDetector for FrameDiffMotionDetector {
         for d in &mut dif {
             *d = (*d - luz).abs();
         }
-        let fg: Vec<bool> = (0..n).map(|i| dif[i] >= limite(self.sigma[i])).collect();
+        let fg: Vec<bool> = (0..n).map(|i| !self.ignorada[i] && dif[i] >= limite(self.sigma[i])).collect();
         let fracao = fg.iter().filter(|&&f| f).count() as f32 / n as f32;
         if fracao.max(bruta) >= self.scene {
             r.score = fracao.max(bruta);
@@ -303,6 +324,14 @@ impl MotionDetector for FrameDiffMotionDetector {
     fn ajustar(&mut self, threshold: f32, scene: f32, grid_scale: f32, cell_delta: i32) {
         // Grade nova cobre outra área: set_params descarta fundo e σ.
         self.set_params(threshold, scene, grid_scale, cell_delta);
+    }
+
+    fn ignorar(&mut self, zonas: &[EventBox]) {
+        let zonas: Vec<EventBox> = zonas.iter().map(EventBox::clamped).filter(|z| !z.is_empty()).collect();
+        if zonas != self.zonas {
+            self.zonas = zonas;
+            self.marcar_zonas();
+        }
     }
 
     fn ultima_grade(&self) -> Option<(Vec<u8>, usize, usize)> {
@@ -403,6 +432,38 @@ pub(crate) mod tests {
             assert!(!d.feed(ms, &img).moved, "quadro {k}");
             ms += 500;
         }
+    }
+
+    /// Dentro de uma zona ignorada nada dispara; o mesmo vulto fora dela, sim.
+    #[test]
+    fn zona_ignorada_nao_dispara() {
+        let mut d = FrameDiffMotionDetector::new(0.002, 0.85, 10_000, 1.0, 0);
+        // O canto de cima à esquerda (8×4 células) fica de fora.
+        d.ignorar(&[EventBox::new(0.0, 0.0, 0.125, 0.12)]);
+        d.feed(1000, &quadro(128, 72, 100, None));
+        aquecer(&mut d, 1500, 100);
+        for (k, x) in [0usize, 2, 4, 6].into_iter().enumerate() {
+            let r = d.feed(2000 + k as i64 * 500, &quadro(128, 72, 100, Some((x, 0, x + 8, 8, 250))));
+            assert!(!r.moved, "dentro da zona, passo {k}");
+        }
+        // Grade nova: as zonas continuam valendo nas células novas.
+        d.ajustar(0.002, 0.85, 0.5, 0);
+        d.feed(5000, &quadro(128, 72, 100, None));
+        aquecer(&mut d, 5500, 100);
+        let mut viu = false;
+        for (k, x) in [40usize, 44, 48].into_iter().enumerate() {
+            viu |= d.feed(6000 + k as i64 * 500, &quadro(128, 72, 100, Some((x, 40, x + 16, 56, 250)))).moved;
+        }
+        assert!(viu, "fora da zona continua pegando");
+        assert!(d.ignorada.iter().filter(|&&b| b).count() > 0);
+    }
+
+    #[test]
+    fn zonas_em_texto_ida_e_volta() {
+        let z = EventBox::parse_lista("0.5,0,1.2,0.25; lixo ;0.3,0.3,0.3,0.4;0,0,0.1,0.1");
+        assert_eq!(z, vec![EventBox::new(0.5, 0.0, 1.0, 0.25), EventBox::new(0.0, 0.0, 0.1, 0.1)]);
+        assert_eq!(EventBox::parse_lista(&EventBox::texto_lista(&z)), z);
+        assert!(EventBox::parse_lista("-").is_empty());
     }
 
     /// O relógio da câmera troca o dígito a cada segundo, sempre no mesmo canto:
