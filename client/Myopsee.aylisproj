@@ -101,7 +101,7 @@
   "locale": "pt-BR",
   "publish": {
     "app_name": "Myopsee",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "icon": "assets/images/icone.png",
     "icon_background": "#01184E",
     "android": {
