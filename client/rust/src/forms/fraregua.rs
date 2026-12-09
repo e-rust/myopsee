@@ -220,6 +220,26 @@ impl FraRegua {
         self.repintar(ui);
     }
 
+    /// O dia gravado vai até `fim` agora. Se a janela mostrava o fim, ela anda junto.
+    pub fn estender(&mut self, ui: &mut Ui, fim: i64) {
+        {
+            let mut g = self.data.regua.borrow_mut();
+            let Some(d) = g.dia.as_mut() else { return };
+            if fim <= d.fim_ms {
+                return;
+            }
+            let antigo = d.fim_ms;
+            d.fim_ms = fim;
+            if g.seguindo && g.t1 >= antigo && !self.data.apertado {
+                let span = g.t1 - g.t0;
+                g.t1 = fim;
+                g.t0 = fim - span;
+                g.limitar();
+            }
+        }
+        self.repintar(ui);
+    }
+
     pub fn set_segmentos(&mut self, ui: &mut Ui, v: Vec<(i64, i64)>) {
         self.data.regua.borrow_mut().segmentos = v;
         self.repintar(ui);

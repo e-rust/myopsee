@@ -53,7 +53,15 @@ pub struct Data {
     tiras: Rc<RefCell<Tiras>>,
     tiras_pintura: bool,
     tiras_versao: i64,
+    /// Quando a régua foi pedida por último: perto do fim do que já estava gravado,
+    /// ela é pedida de novo, porque a câmera continua gravando.
+    regua_em: Option<std::time::Instant>,
 }
+
+/// Perto disto do fim gravado conhecido, a régua é pedida de novo...
+const PERTO_DO_FIM_MS: i64 = 60_000;
+/// ...no máximo uma vez a cada tanto.
+const REGUA_DE_NOVO_S: u64 = 10;
 
 /// Uma miniatura por minuto, do servidor: ainda vindo, pronta ou sem imagem (buraco).
 enum Miniatura {
@@ -304,6 +312,7 @@ impl FraPlayer {
 
     /// Os trechos gravados, os eventos e as interações, para a régua.
     fn carregar_regua(&mut self, ui: &mut Ui, camera: &str, dia: &Dia) {
+        self.data.regua_em = Some(std::time::Instant::now());
         let escopo = self.data.escopo.clone();
         let cam = nucleo::enc(camera);
         let pares = |v: &Value, chave: &str| -> Vec<(i64, i64)> {
@@ -324,6 +333,10 @@ impl FraPlayer {
         nucleo::pedir::<FraPlayer>(ui, self.form.id, "GET", uri, Vec::new(), move |f, ui, r| {
             if f.data.geracao == ger {
                 let v = pares(&r.json_value(), "segments");
+                // O dia gravado vai até onde o último trecho vai agora.
+                if let Some(fim) = v.iter().map(|s| s.1).max() {
+                    f.estender_dia(ui, fim);
+                }
                 no_frame::<FraRegua>(ui, regua, move |g, ui| g.set_segmentos(ui, v));
             }
         });
@@ -346,6 +359,26 @@ impl FraPlayer {
                 no_frame::<FraRegua>(ui, regua, move |g, ui| g.set_interacoes(ui, v));
             }
         });
+    }
+
+    /// O dia gravado cresceu (a câmera segue gravando): a régua e os saltos vão até lá.
+    fn estender_dia(&mut self, ui: &mut Ui, fim: i64) {
+        let Some(d) = self.data.dia.as_mut() else { return };
+        if fim <= d.fim_ms {
+            return;
+        }
+        d.fim_ms = fim;
+        no_frame::<FraRegua>(ui, self.frRegua.id, move |r, ui| r.estender(ui, fim));
+    }
+
+    /// A reprodução chegou perto do fim do que a régua conhece: pede a régua de novo.
+    fn atualizar_regua(&mut self, ui: &mut Ui, ms: i64) {
+        let Some(d) = self.data.dia.clone() else { return };
+        if ms < d.fim_ms - PERTO_DO_FIM_MS || self.data.regua_em.is_some_and(|t| t.elapsed().as_secs() < REGUA_DE_NOVO_S) {
+            return;
+        }
+        let camera = self.data.camera.clone();
+        self.carregar_regua(ui, &camera, &d);
     }
 
     /// Leva a reprodução a um instante. Ao vivo não há para onde saltar: carrega o dia
@@ -451,7 +484,10 @@ impl FraPlayer {
                 // Chegou quadro: a prévia cumpriu o papel dela.
                 self.esconder_previa(ui);
                 if self.data.dia.is_some() {
+                    // Se tem quadro, tem vídeo: o dia vai ao menos até aqui.
+                    self.estender_dia(ui, ms);
                     no_frame::<FraRegua>(ui, self.frRegua.id, move |r, ui| r.posicao(ui, ms));
+                    self.atualizar_regua(ui, ms);
                 }
             }
             Evento::Erro(m) => {
