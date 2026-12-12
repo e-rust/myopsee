@@ -7,6 +7,7 @@
 pub mod generated;
 /// O decodificador de vídeo: FFmpeg no desktop, MediaCodec no Android.
 pub mod decod;
+pub mod exportar;
 
 /// Cria o aplicativo: tema, idioma, assets e os forms marcados como "criar no início",
 /// com os handlers de todos os forms registrados.
@@ -57,6 +58,8 @@ pub mod icones {
         ("vms-fixar", "M9 3.5h6l-1 5.5 3.5 3.5V14h-11v-1.5L10 9zM12 14v6.5", ""),
         // A tela inicial em grade (com as prévias) ou em lista.
         ("vms-grade", "M5 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM15 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM5 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zM15 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z", ""),
+        // Capturar o quadro (uma câmera fotográfica).
+        ("vms-foto", "M4.5 7.5h3l1.8-2.5h5.4l1.8 2.5h3a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9a1.5 1.5 0 0 1 1.5-1.5zM15.5 13a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0z", ""),
         ("vms-lista", "M9 6h11M9 12h11M9 18h11M4.5 6h.5M4.5 12h.5M4.5 18h.5", ""),
     ];
 

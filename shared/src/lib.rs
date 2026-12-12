@@ -24,6 +24,7 @@ pub mod http;
 pub mod live;
 pub mod log;
 pub mod media;
+pub mod mp4;
 pub mod net;
 pub mod onvif;
 pub mod ptz;

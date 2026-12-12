@@ -12,6 +12,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde_json::Value;
 
@@ -56,6 +57,11 @@ pub struct Data {
     /// Quando a régua foi pedida por último: perto do fim do que já estava gravado,
     /// ela é pedida de novo, porque a câmera continua gravando.
     regua_em: Option<std::time::Instant>,
+    /// O PNG do quadro capturado, esperando o diálogo de salvar.
+    foto: Option<Vec<u8>>,
+    /// O trecho escolhido para exportar e, enquanto exporta, o botão de desistir.
+    trecho: (i64, i64),
+    exportando: Option<Arc<AtomicBool>>,
 }
 
 /// Perto disto do fim gravado conhecido, a régua é pedida de novo...
@@ -264,6 +270,7 @@ impl FraPlayer {
         self.btnHistorico.set_visible(ui, com_servidor && !gravacao);
         self.btnTocar.set_visible(ui, gravacao);
         self.btnVelocidade.set_visible(ui, gravacao);
+        self.btnExportar.set_visible(ui, gravacao);
         if !gravacao {
             // Uma velocidade herdada da gravação faria o ao vivo correr na frente.
             self.set_velocidade(ui, 1.0);
@@ -1020,4 +1027,152 @@ impl FraPlayer {
     }
 
 
+
+    pub fn btnFoto_click(&mut self, ui: &mut Ui, sender: crate::generated::Button) {
+        let _ = sender;
+        let Some((imagem, _, _)) = &self.data.quadro else {
+            self.aviso(ui, "ainda não há imagem para capturar");
+            return;
+        };
+        match crate::exportar::png(imagem) {
+            Ok(png) => {
+                self.data.foto = Some(png);
+                let nome = format!("{}.png", crate::exportar::nome_arquivo(&self.data.camera, self.data.pos_atual));
+                self.dlgSalvarFoto.set_file_name(ui, nome);
+                self.dlgSalvarFoto.execute(ui);
+            }
+            Err(e) => self.aviso(ui, &format!("não deu para capturar: {e}")),
+        }
+    }
+
+    pub fn dlgSalvarFoto_select(&mut self, ui: &mut Ui, sender: crate::generated::SaveDialog, value: Vec<String>) {
+        let _ = sender;
+        let (Some(png), Some(caminho)) = (self.data.foto.take(), value.first()) else { return };
+        match aylis::core::files::write(caminho, &png) {
+            Ok(()) => toast(ui, &format!("imagem salva: {}", aylis::core::files::file_name(caminho))),
+            Err(e) => self.aviso(ui, &format!("não deu para salvar a imagem: {e}")),
+        }
+    }
+
+    // ------------------------------------------------- exportar um trecho
+
+    /// O popup do trecho: de onde está tocando até um minuto depois (ou o fim gravado).
+    pub fn btnExportar_click(&mut self, ui: &mut Ui, sender: crate::generated::Button) {
+        let _ = sender;
+        let Some(dia) = self.data.dia.clone() else { return };
+        if self.data.exportando.is_none() {
+            let de = if self.data.pos_atual > 0 { self.data.pos_atual } else { dia.inicio_ms };
+            let ate = (de + MINUTO_MS).min(dia.fim_ms.max(de + 1000));
+            self.edtExpInicio.set_text(ui, texto::hhmmss(de));
+            self.edtExpFim.set_text(ui, texto::hhmmss(ate));
+            self.pbExportar.set_visible(ui, false);
+            self.btnExpSalvar.set_enabled(ui, true);
+            self.btnExpCancelar.set_text(ui, "Fechar");
+            self.conferir_trecho(ui);
+        }
+        let _ = self.popExportar.popup(ui, self.btnExportar);
+    }
+
+    pub fn edtExp_change(&mut self, ui: &mut Ui, sender: crate::generated::Edit, value: String) {
+        let _ = (sender, value);
+        if self.data.exportando.is_none() {
+            self.conferir_trecho(ui);
+        }
+    }
+
+    /// Lê os dois horários e diz a duração, ou o que está errado.
+    fn conferir_trecho(&mut self, ui: &mut Ui) -> Option<(i64, i64)> {
+        let meia_noite = texto::meia_noite(self.data.dia.as_ref()?.inicio_ms);
+        let de = crate::exportar::hora_no_dia(&self.edtExpInicio.text(ui), meia_noite);
+        let ate = crate::exportar::hora_no_dia(&self.edtExpFim.text(ui), meia_noite);
+        let (texto, ok) = match (de, ate) {
+            (None, _) | (_, None) => ("use a hora como 14:05:30".to_owned(), None),
+            (Some(a), Some(b)) if b <= a => ("o fim precisa ser depois do início".to_owned(), None),
+            (Some(a), Some(b)) if b - a > crate::exportar::MAX_TRECHO_MS => (format!("no máximo {} minutos por vez", crate::exportar::MAX_TRECHO_MS / MINUTO_MS), None),
+            (Some(a), Some(b)) => {
+                let s = (b - a) / 1000;
+                (format!("{} de vídeo, em MP4 (H.264/H.265 como gravado, com o som).", if s < 60 { format!("{s} s") } else { format!("{} min {:02} s", s / 60, s % 60) }), Some((a, b)))
+            }
+        };
+        self.lblExpInfo.set_color(ui, crate::cor(if ok.is_some() { "text_muted" } else { "danger" }));
+        self.lblExpInfo.set_text(ui, texto);
+        self.btnExpSalvar.set_enabled(ui, ok.is_some());
+        ok
+    }
+
+    pub fn btnExpSalvar_click(&mut self, ui: &mut Ui, sender: crate::generated::Button) {
+        let _ = sender;
+        if self.data.exportando.is_some() {
+            return;
+        }
+        let Some((de, ate)) = self.conferir_trecho(ui) else { return };
+        self.data.trecho = (de, ate);
+        let nome = format!("{}.mp4", crate::exportar::nome_arquivo(&self.data.camera, de));
+        self.dlgSalvarVideo.set_file_name(ui, nome);
+        self.dlgSalvarVideo.execute(ui);
+    }
+
+    /// Fechar, ou desistir da exportação em andamento.
+    pub fn btnExpCancelar_click(&mut self, ui: &mut Ui, sender: crate::generated::Button) {
+        let _ = sender;
+        match &self.data.exportando {
+            Some(parar) => parar.store(true, Ordering::SeqCst),
+            None => {
+                let _ = self.popExportar.close(ui);
+            }
+        }
+    }
+
+    /// O arquivo escolhido: baixa o trecho numa thread e grava ao terminar.
+    pub fn dlgSalvarVideo_select(&mut self, ui: &mut Ui, sender: crate::generated::SaveDialog, value: Vec<String>) {
+        let _ = sender;
+        let Some(caminho) = value.first().cloned() else { return };
+        if self.data.exportando.is_some() {
+            return;
+        }
+        let parar = Arc::new(AtomicBool::new(false));
+        self.data.exportando = Some(parar.clone());
+        self.btnExpSalvar.set_enabled(ui, false);
+        self.btnExpCancelar.set_text(ui, "Cancelar");
+        self.pbExportar.set_value(ui, 0.0);
+        self.pbExportar.set_visible(ui, true);
+        self.lblExpInfo.set_color(ui, crate::cor("text_muted"));
+        self.lblExpInfo.set_text(ui, "baixando o trecho...");
+        let (camera, escopo, (de, ate)) = (self.data.camera.clone(), self.data.escopo.clone(), self.data.trecho);
+        let raiz = self.form.id;
+        let poster = ui.poster();
+        let _ = std::thread::Builder::new().name("exportar".into()).spawn(move || {
+            let p = poster.clone();
+            let progresso = move |f: f32| {
+                p.post(move |ui| {
+                    ui.with_form::<FraPlayer>(raiz, move |me, ui| me.progresso_exportar(ui, f));
+                });
+            };
+            let r = crate::exportar::trecho_mp4(&camera, &escopo, de, ate, &parar, &progresso);
+            poster.post(move |ui| {
+                ui.with_form::<FraPlayer>(raiz, move |me, ui| me.fim_exportar(ui, caminho, r));
+            });
+        });
+    }
+
+    fn progresso_exportar(&mut self, ui: &mut Ui, f: f32) {
+        if self.data.exportando.is_some() {
+            self.pbExportar.set_value(ui, (f * 100.0) as f64);
+            self.lblExpInfo.set_text(ui, format!("baixando o trecho... {}%", (f * 100.0).round() as i32));
+        }
+    }
+
+    fn fim_exportar(&mut self, ui: &mut Ui, caminho: String, r: Result<Vec<u8>, String>) {
+        self.data.exportando = None;
+        self.pbExportar.set_visible(ui, false);
+        self.btnExpSalvar.set_enabled(ui, true);
+        self.btnExpCancelar.set_text(ui, "Fechar");
+        let (texto, ok) = match r.and_then(|mp4| aylis::core::files::write(&caminho, &mp4).map(|_| mp4.len()).map_err(|e| e.to_string())) {
+            Ok(n) => (format!("trecho salvo: {} ({})", aylis::core::files::file_name(&caminho), texto::bytes(n as f64)), true),
+            Err(e) => (format!("não exportou: {e}"), false),
+        };
+        self.lblExpInfo.set_color(ui, crate::cor(if ok { "text_muted" } else { "danger" }));
+        self.lblExpInfo.set_text(ui, &texto);
+        toast(ui, &texto);
+    }
 }

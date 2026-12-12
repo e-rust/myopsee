@@ -22,6 +22,8 @@ pub struct FraPlayer {
     pub btnSom: Button,
     pub btnHistorico: Button,
     pub btnEventos: Button,
+    pub btnFoto: Button,
+    pub btnExportar: Button,
     pub lblEstado: Label,
     pub frPtz: Frame,
     pub frPosicoes: Frame,
@@ -35,6 +37,18 @@ pub struct FraPlayer {
     pub btnVel4: Button,
     pub btnVel8: Button,
     pub btnVel16: Button,
+    pub popExportar: Popover,
+    pub lblExpTitulo: Label,
+    pub layExpHoras: Layout,
+    pub edtExpInicio: Edit,
+    pub edtExpFim: Edit,
+    pub lblExpInfo: Label,
+    pub pbExportar: ProgressBar,
+    pub layExpBotoes: Layout,
+    pub btnExpSalvar: Button,
+    pub btnExpCancelar: Button,
+    pub dlgSalvarFoto: SaveDialog,
+    pub dlgSalvarVideo: SaveDialog,
     pub data: super::fraplayer::Data,
 }
 
@@ -61,6 +75,8 @@ pub struct FraPlayerComponents {
     pub btnSom: Button,
     pub btnHistorico: Button,
     pub btnEventos: Button,
+    pub btnFoto: Button,
+    pub btnExportar: Button,
     pub lblEstado: Label,
     pub frPtz: Frame,
     pub frPosicoes: Frame,
@@ -74,6 +90,18 @@ pub struct FraPlayerComponents {
     pub btnVel4: Button,
     pub btnVel8: Button,
     pub btnVel16: Button,
+    pub popExportar: Popover,
+    pub lblExpTitulo: Label,
+    pub layExpHoras: Layout,
+    pub edtExpInicio: Edit,
+    pub edtExpFim: Edit,
+    pub lblExpInfo: Label,
+    pub pbExportar: ProgressBar,
+    pub layExpBotoes: Layout,
+    pub btnExpSalvar: Button,
+    pub btnExpCancelar: Button,
+    pub dlgSalvarFoto: SaveDialog,
+    pub dlgSalvarVideo: SaveDialog,
 }
 
 impl std::ops::Deref for FraPlayer {
@@ -109,6 +137,8 @@ impl FraPlayer {
             btnSom: Button { id: handles::resolve(ui, root, "btnSom", "Button", &mut problems) },
             btnHistorico: Button { id: handles::resolve(ui, root, "btnHistorico", "Button", &mut problems) },
             btnEventos: Button { id: handles::resolve(ui, root, "btnEventos", "Button", &mut problems) },
+            btnFoto: Button { id: handles::resolve(ui, root, "btnFoto", "Button", &mut problems) },
+            btnExportar: Button { id: handles::resolve(ui, root, "btnExportar", "Button", &mut problems) },
             lblEstado: Label { id: handles::resolve(ui, root, "lblEstado", "Label", &mut problems) },
             frPtz: Frame { id: handles::resolve(ui, root, "frPtz", "Frame", &mut problems) },
             frPosicoes: Frame { id: handles::resolve(ui, root, "frPosicoes", "Frame", &mut problems) },
@@ -122,6 +152,18 @@ impl FraPlayer {
             btnVel4: Button { id: handles::resolve(ui, root, "btnVel4", "Button", &mut problems) },
             btnVel8: Button { id: handles::resolve(ui, root, "btnVel8", "Button", &mut problems) },
             btnVel16: Button { id: handles::resolve(ui, root, "btnVel16", "Button", &mut problems) },
+            popExportar: Popover { id: handles::resolve(ui, root, "popExportar", "Popover", &mut problems) },
+            lblExpTitulo: Label { id: handles::resolve(ui, root, "lblExpTitulo", "Label", &mut problems) },
+            layExpHoras: Layout { id: handles::resolve(ui, root, "layExpHoras", "Layout", &mut problems) },
+            edtExpInicio: Edit { id: handles::resolve(ui, root, "edtExpInicio", "Edit", &mut problems) },
+            edtExpFim: Edit { id: handles::resolve(ui, root, "edtExpFim", "Edit", &mut problems) },
+            lblExpInfo: Label { id: handles::resolve(ui, root, "lblExpInfo", "Label", &mut problems) },
+            pbExportar: ProgressBar { id: handles::resolve(ui, root, "pbExportar", "ProgressBar", &mut problems) },
+            layExpBotoes: Layout { id: handles::resolve(ui, root, "layExpBotoes", "Layout", &mut problems) },
+            btnExpSalvar: Button { id: handles::resolve(ui, root, "btnExpSalvar", "Button", &mut problems) },
+            btnExpCancelar: Button { id: handles::resolve(ui, root, "btnExpCancelar", "Button", &mut problems) },
+            dlgSalvarFoto: SaveDialog { id: handles::resolve(ui, root, "dlgSalvarFoto", "SaveDialog", &mut problems) },
+            dlgSalvarVideo: SaveDialog { id: handles::resolve(ui, root, "dlgSalvarVideo", "SaveDialog", &mut problems) },
             data: Default::default(),
         };
         if !problems.is_empty() {
@@ -147,6 +189,8 @@ impl FraPlayer {
             btnSom: instance.btnSom,
             btnHistorico: instance.btnHistorico,
             btnEventos: instance.btnEventos,
+            btnFoto: instance.btnFoto,
+            btnExportar: instance.btnExportar,
             lblEstado: instance.lblEstado,
             frPtz: instance.frPtz,
             frPosicoes: instance.frPosicoes,
@@ -160,6 +204,18 @@ impl FraPlayer {
             btnVel4: instance.btnVel4,
             btnVel8: instance.btnVel8,
             btnVel16: instance.btnVel16,
+            popExportar: instance.popExportar,
+            lblExpTitulo: instance.lblExpTitulo,
+            layExpHoras: instance.layExpHoras,
+            edtExpInicio: instance.edtExpInicio,
+            edtExpFim: instance.edtExpFim,
+            lblExpInfo: instance.lblExpInfo,
+            pbExportar: instance.pbExportar,
+            layExpBotoes: instance.layExpBotoes,
+            btnExpSalvar: instance.btnExpSalvar,
+            btnExpCancelar: instance.btnExpCancelar,
+            dlgSalvarFoto: instance.dlgSalvarFoto,
+            dlgSalvarVideo: instance.dlgSalvarVideo,
         }));
         Ok(Box::new(instance))
     }
@@ -237,11 +293,15 @@ impl FraPlayer {
             "btnSom" => Some(self.btnSom),
             "btnHistorico" => Some(self.btnHistorico),
             "btnEventos" => Some(self.btnEventos),
+            "btnFoto" => Some(self.btnFoto),
+            "btnExportar" => Some(self.btnExportar),
             "btnVel1" => Some(self.btnVel1),
             "btnVel2" => Some(self.btnVel2),
             "btnVel4" => Some(self.btnVel4),
             "btnVel8" => Some(self.btnVel8),
             "btnVel16" => Some(self.btnVel16),
+            "btnExpSalvar" => Some(self.btnExpSalvar),
+            "btnExpCancelar" => Some(self.btnExpCancelar),
             _ => None,
         }
     }
@@ -249,6 +309,20 @@ impl FraPlayer {
     /// O Button que disparou o evento (`None` se o `sender` não é um Button deste form).
     pub fn sender_as_button(&self, ui: &Ui, sender: ComponentId) -> Option<Button> {
         self.find_button(ui.name(sender)?)
+    }
+
+    /// O Edit deste form com o nome (`None` se não há um Edit com ele).
+    pub fn find_edit(&self, name: &str) -> Option<Edit> {
+        match name {
+            "edtExpInicio" => Some(self.edtExpInicio),
+            "edtExpFim" => Some(self.edtExpFim),
+            _ => None,
+        }
+    }
+
+    /// O Edit que disparou o evento (`None` se o `sender` não é um Edit deste form).
+    pub fn sender_as_edit(&self, ui: &Ui, sender: ComponentId) -> Option<Edit> {
+        self.find_edit(ui.name(sender)?)
     }
 
     /// O Frame deste form com o nome (`None` se não há um Frame com ele).
@@ -299,6 +373,8 @@ impl FraPlayer {
             "lblHora" => Some(self.lblHora),
             "lblTitulo" => Some(self.lblTitulo),
             "lblEstado" => Some(self.lblEstado),
+            "lblExpTitulo" => Some(self.lblExpTitulo),
+            "lblExpInfo" => Some(self.lblExpInfo),
             _ => None,
         }
     }
@@ -312,6 +388,8 @@ impl FraPlayer {
     pub fn find_layout(&self, name: &str) -> Option<Layout> {
         match name {
             "layControles" => Some(self.layControles),
+            "layExpHoras" => Some(self.layExpHoras),
+            "layExpBotoes" => Some(self.layExpBotoes),
             _ => None,
         }
     }
@@ -342,6 +420,7 @@ impl FraPlayer {
     pub fn find_popover(&self, name: &str) -> Option<Popover> {
         match name {
             "popVelocidade" => Some(self.popVelocidade),
+            "popExportar" => Some(self.popExportar),
             _ => None,
         }
     }
@@ -349,6 +428,33 @@ impl FraPlayer {
     /// O Popover que disparou o evento (`None` se o `sender` não é um Popover deste form).
     pub fn sender_as_popover(&self, ui: &Ui, sender: ComponentId) -> Option<Popover> {
         self.find_popover(ui.name(sender)?)
+    }
+
+    /// O ProgressBar deste form com o nome (`None` se não há um ProgressBar com ele).
+    pub fn find_progress_bar(&self, name: &str) -> Option<ProgressBar> {
+        match name {
+            "pbExportar" => Some(self.pbExportar),
+            _ => None,
+        }
+    }
+
+    /// O ProgressBar que disparou o evento (`None` se o `sender` não é um ProgressBar deste form).
+    pub fn sender_as_progress_bar(&self, ui: &Ui, sender: ComponentId) -> Option<ProgressBar> {
+        self.find_progress_bar(ui.name(sender)?)
+    }
+
+    /// O SaveDialog deste form com o nome (`None` se não há um SaveDialog com ele).
+    pub fn find_save_dialog(&self, name: &str) -> Option<SaveDialog> {
+        match name {
+            "dlgSalvarFoto" => Some(self.dlgSalvarFoto),
+            "dlgSalvarVideo" => Some(self.dlgSalvarVideo),
+            _ => None,
+        }
+    }
+
+    /// O SaveDialog que disparou o evento (`None` se o `sender` não é um SaveDialog deste form).
+    pub fn sender_as_save_dialog(&self, ui: &Ui, sender: ComponentId) -> Option<SaveDialog> {
+        self.find_save_dialog(ui.name(sender)?)
     }
 
     /// O Timer deste form com o nome (`None` se não há um Timer com ele).

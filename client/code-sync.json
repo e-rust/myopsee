@@ -72,13 +72,20 @@
     "fraParametros.edtValor_change": 1,
     "fraParametros.fraParametros_resize": 3,
     "fraPlayer.btnEventos_click": 2,
+    "fraPlayer.btnExpCancelar_click": 1,
+    "fraPlayer.btnExpSalvar_click": 1,
+    "fraPlayer.btnExportar_click": 1,
     "fraPlayer.btnFixar_click": 1,
+    "fraPlayer.btnFoto_click": 1,
     "fraPlayer.btnHistorico_click": 1,
     "fraPlayer.btnSom_click": 2,
     "fraPlayer.btnTocar_click": 1,
     "fraPlayer.btnVelItem_click": 1,
     "fraPlayer.btnVelocidade_click": 9,
     "fraPlayer.btnVoltar_click": 1,
+    "fraPlayer.dlgSalvarFoto_select": 1,
+    "fraPlayer.dlgSalvarVideo_select": 1,
+    "fraPlayer.edtExp_change": 1,
     "fraPlayer.fraPlayer_resize": 2,
     "fraPlayer.pnlPalco_dblclick": 1,
     "fraPlayer.pnlPalco_down": 1,
@@ -215,7 +222,11 @@
         "fraParametros/edtValor.on_change": "edtValor_change",
         "fraParametros/fraParametros.on_resize": "fraParametros_resize",
         "fraPlayer/btnEventos.on_click": "btnEventos_click",
+        "fraPlayer/btnExpCancelar.on_click": "btnExpCancelar_click",
+        "fraPlayer/btnExpSalvar.on_click": "btnExpSalvar_click",
+        "fraPlayer/btnExportar.on_click": "btnExportar_click",
         "fraPlayer/btnFixar.on_click": "btnFixar_click",
+        "fraPlayer/btnFoto.on_click": "btnFoto_click",
         "fraPlayer/btnHistorico.on_click": "btnHistorico_click",
         "fraPlayer/btnSom.on_click": "btnSom_click",
         "fraPlayer/btnTocar.on_click": "btnTocar_click",
@@ -226,6 +237,10 @@
         "fraPlayer/btnVel8.on_click": "btnVelItem_click",
         "fraPlayer/btnVelocidade.on_click": "btnVelocidade_click",
         "fraPlayer/btnVoltar.on_click": "btnVoltar_click",
+        "fraPlayer/dlgSalvarFoto.on_select": "dlgSalvarFoto_select",
+        "fraPlayer/dlgSalvarVideo.on_select": "dlgSalvarVideo_select",
+        "fraPlayer/edtExpFim.on_change": "edtExp_change",
+        "fraPlayer/edtExpInicio.on_change": "edtExp_change",
         "fraPlayer/fraPlayer.on_resize": "fraPlayer_resize",
         "fraPlayer/pnlPalco.on_dbl_click": "pnlPalco_dblclick",
         "fraPlayer/pnlPalco.on_gesture": "pnlPalco_gesture",
@@ -621,8 +636,24 @@
           "hash": "v2:8052e957e50b5da6",
           "seen": 2
         },
+        "fraPlayer.btnExpCancelar_click": {
+          "hash": "v2:8ce66d4f382bdc8e",
+          "seen": 1
+        },
+        "fraPlayer.btnExpSalvar_click": {
+          "hash": "v2:02bfbeb6957821be",
+          "seen": 1
+        },
+        "fraPlayer.btnExportar_click": {
+          "hash": "v2:e33c5490affa0007",
+          "seen": 1
+        },
         "fraPlayer.btnFixar_click": {
           "hash": "v2:3adad9e43b8f6281",
+          "seen": 1
+        },
+        "fraPlayer.btnFoto_click": {
+          "hash": "v2:059e809253eac6b7",
           "seen": 1
         },
         "fraPlayer.btnHistorico_click": {
@@ -647,6 +678,18 @@
         },
         "fraPlayer.btnVoltar_click": {
           "hash": "v2:0db10a3255fa5130",
+          "seen": 1
+        },
+        "fraPlayer.dlgSalvarFoto_select": {
+          "hash": "v2:ced62bc7949bcc1c",
+          "seen": 1
+        },
+        "fraPlayer.dlgSalvarVideo_select": {
+          "hash": "v2:e0396cba1c04806f",
+          "seen": 1
+        },
+        "fraPlayer.edtExp_change": {
+          "hash": "v2:ec0baa942990b647",
           "seen": 1
         },
         "fraPlayer.fraPlayer_resize": {
@@ -900,6 +943,9 @@
     "btnEventos",
     "btnEvs",
     "btnExcluir",
+    "btnExpCancelar",
+    "btnExpSalvar",
+    "btnExportar",
     "btnFExcluir",
     "btnFProcurar",
     "btnFSalvar",
@@ -907,6 +953,7 @@
     "btnFalar",
     "btnFechar",
     "btnFixar",
+    "btnFoto",
     "btnGuardar",
     "btnHist",
     "btnHistorico",
@@ -1030,6 +1077,8 @@
     "crdTudo",
     "divCfg",
     "divLinha",
+    "dlgSalvarFoto",
+    "dlgSalvarVideo",
     "drCams",
     "drCfg",
     "drDias",
@@ -1055,6 +1104,8 @@
     "dtInicio",
     "edtCfgFiltro",
     "edtCfgValor",
+    "edtExpFim",
+    "edtExpInicio",
     "edtFNome",
     "edtFPtz",
     "edtFSenha",
@@ -1197,6 +1248,8 @@
     "layCtrl",
     "layDelta",
     "layEscala",
+    "layExpBotoes",
+    "layExpHoras",
     "layFAcoes",
     "layFPtz",
     "layGrade",
@@ -1268,6 +1321,8 @@
     "lblErro",
     "lblEstado",
     "lblEvsTitulo",
+    "lblExpInfo",
+    "lblExpTitulo",
     "lblFErro",
     "lblFNomeAjuda",
     "lblFPtzAjuda",
@@ -1350,6 +1405,7 @@
     "lstSfRotas",
     "lstTudo",
     "pbCobertura",
+    "pbExportar",
     "pinCam",
     "pinEstado",
     "pinEv",
@@ -1381,6 +1437,7 @@
     "pnlSenha",
     "pnlTiras",
     "pnlTopo",
+    "popExportar",
     "popVelocidade",
     "sbAjuste",
     "sbCams",

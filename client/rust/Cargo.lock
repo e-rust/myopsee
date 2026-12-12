@@ -2756,6 +2756,7 @@ dependencies = [
  "aylis-build",
  "myopsee",
  "ndk",
+ "png",
  "serde_json",
  "vms-core",
 ]

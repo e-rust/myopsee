@@ -703,6 +703,7 @@ include!("components/classes/Layout.rs");
 include!("components/classes/Panel.rs");
 include!("components/classes/Popover.rs");
 include!("components/classes/ProgressBar.rs");
+include!("components/classes/SaveDialog.rs");
 include!("components/classes/ScrollBox.rs");
 include!("components/classes/SegmentedControl.rs");
 include!("components/classes/Switch.rs");

@@ -139,9 +139,16 @@ pub fn register(ui: &mut Ui) {
     ui.register_handler("fraPlayer.btnSom_click", aylis::prelude::instances::form_handler(FraPlayer::btnSom_click));
     ui.register_handler("fraPlayer.btnHistorico_click", aylis::prelude::instances::form_handler(FraPlayer::btnHistorico_click));
     ui.register_handler("fraPlayer.btnEventos_click", aylis::prelude::instances::form_handler(FraPlayer::btnEventos_click));
+    ui.register_handler("fraPlayer.btnFoto_click", aylis::prelude::instances::form_handler(FraPlayer::btnFoto_click));
+    ui.register_handler("fraPlayer.btnExportar_click", aylis::prelude::instances::form_handler(FraPlayer::btnExportar_click));
     ui.register_handler("fraPlayer.tmrOcultar_timer", aylis::prelude::instances::form_handler(FraPlayer::tmrOcultar_timer));
     ui.register_handler("fraPlayer.tmrTiras_timer", aylis::prelude::instances::form_handler(FraPlayer::tmrTiras_timer));
     ui.register_handler("fraPlayer.btnVelItem_click", aylis::prelude::instances::form_handler(FraPlayer::btnVelItem_click));
+    ui.register_handler("fraPlayer.edtExp_change", aylis::prelude::instances::form_handler(FraPlayer::edtExp_change));
+    ui.register_handler("fraPlayer.btnExpSalvar_click", aylis::prelude::instances::form_handler(FraPlayer::btnExpSalvar_click));
+    ui.register_handler("fraPlayer.btnExpCancelar_click", aylis::prelude::instances::form_handler(FraPlayer::btnExpCancelar_click));
+    ui.register_handler("fraPlayer.dlgSalvarFoto_select", aylis::prelude::instances::form_handler(FraPlayer::dlgSalvarFoto_select));
+    ui.register_handler("fraPlayer.dlgSalvarVideo_select", aylis::prelude::instances::form_handler(FraPlayer::dlgSalvarVideo_select));
     ui.register_form_class("fraRegua", FraRegua::bind);
     ui.register_handler("fraRegua.pnlRegua_dblclick", aylis::prelude::instances::form_handler(FraRegua::pnlRegua_dblclick));
     ui.register_handler("fraRegua.pnlRegua_down", aylis::prelude::instances::form_handler(FraRegua::pnlRegua_down));
