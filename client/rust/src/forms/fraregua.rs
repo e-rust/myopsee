@@ -186,7 +186,7 @@ impl FraRegua {
         // A pintura lê o estado de fora: mexer numa propriedade avisa que mudou.
         self.data.versao += 1;
         self.pnlRegua.set_tag(ui, self.data.versao);
-        ui.request_repaint();
+        ui.damage(self.pnlRegua.id);
     }
 
     /// Abre o dia: a janela nasce em volta do instante pedido, ou na última hora gravada.

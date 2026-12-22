@@ -547,7 +547,7 @@ impl FraPlayer {
         if let Some(fv) = ui.get_mut::<FrameView>(self.fvVideo.id) {
             fv.set_frame(Some((img, r)));
         }
-        ui.request_repaint();
+        ui.damage(self.fvVideo.id);
     }
 
     /// Até onde a imagem pode ser deslocada, eixo a eixo: cobrindo o palco quando é
@@ -708,7 +708,7 @@ impl FraPlayer {
         // A pintura lê o estado de fora: mexer numa propriedade avisa que mudou.
         self.data.tiras_versao += 1;
         self.pnlTiras.set_tag(ui, self.data.tiras_versao);
-        ui.request_repaint();
+        ui.damage(self.pnlTiras.id);
     }
 
     /// Salta e deixa a prévia no ar: quem a tira é o primeiro quadro.

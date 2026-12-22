@@ -392,7 +392,8 @@ impl FraDeteccao {
         self.data.versao += 1;
         self.pnlCurva.set_tag(ui, self.data.versao);
         self.pnlCaixa.set_tag(ui, self.data.versao);
-        ui.request_repaint();
+        ui.damage(self.pnlCurva.id);
+        ui.damage(self.pnlCaixa.id);
     }
 
     fn msg(&mut self, ui: &mut Ui, t: &str, erro: bool) {

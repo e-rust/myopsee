@@ -12,11 +12,11 @@ use aylis::prelude::*;
 
 use std::time::{Duration, Instant};
 
-use serde_json::{Value, json};
+use serde_json::Value;
 
 use crate::fala::Microfone;
 use crate::generated::{FraPlayer, FraPtz};
-use crate::{estado, linhas, nucleo};
+use crate::{estado, nucleo};
 
 /// As esperas entre uma pergunta e outra "esta câmera se move?": a sessão ainda está
 /// conectando quando a tela abre. Passado pouco mais de um minuto, não é demora.

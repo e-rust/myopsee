@@ -143,17 +143,15 @@ impl IndexCache {
             count = f.total_blocks as usize;
             last_ms = (r.header().creation_unix_ms + f.total_duration_ms).max(first_ms);
             info.indexed = true;
-        } else if let Some((n, a, b)) = have.then(|| r.sidecar_summary()).flatten() {
-            count = n;
-            first_ms = a;
-            last_ms = b;
-            info.indexed = true;
         } else {
+            // Ainda gravando: o sidecar (a cada 16 blocos) e os blocos depois dele, para o
+            // fim ser o último bloco escrito e não o do último lote do sidecar.
             count = r.ensure_index();
             if count > 0 {
                 have = true;
                 first_ms = r.index()[0].start_unix_ms;
                 last_ms = r.index()[count - 1].start_unix_ms;
+                info.indexed = true;
             }
         }
         let name = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
@@ -436,8 +434,18 @@ impl IndexCache {
             if !m.is_file() {
                 continue;
             }
-            let mt = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_millis() as i64).unwrap_or(0);
-            if let Some(i) = self.info_stamped(&p, m.len() as i64, mt) {
+            let mut size = m.len() as i64;
+            let mut mt = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_millis() as i64).unwrap_or(0);
+            // No Windows o tamanho e a data da listagem da pasta param enquanto o gravador
+            // escreve (o NTFS só os atualiza quando alguém abre o arquivo): o carimbo de quem
+            // ainda grava vem do próprio arquivo. O fechado não muda mais, e a pasta basta.
+            let fechado = self.st().files.get(&key_of(&p)).is_some_and(|c| c.info.closed && c.stamp_size == size && c.stamp_mtime_ms == mt);
+            if !fechado {
+                if let Some((s, t)) = stamp_of(&p) {
+                    (size, mt) = (s, t);
+                }
+            }
+            if let Some(i) = self.info_stamped(&p, size, mt) {
                 out.push(i);
             }
         }
@@ -540,5 +548,52 @@ mod tests {
         std::fs::remove_file(&l[0].path).unwrap();
         assert_eq!(c.forget_missing("frente"), 1);
         db.close();
+    }
+
+    /// O arquivo que a câmera ainda grava: no Windows, o tamanho e a data que a listagem
+    /// da pasta dá ficam parados enquanto o gravador escreve (só andam quando alguém abre
+    /// o arquivo), e a lista ficava com o fim antigo por quase uma hora.
+    #[test]
+    fn arquivo_aberto_acompanha_o_que_cresce() {
+        use vms_core::media::{VideoCodec, VideoTrackInfo};
+        use vms_core::vms::format::{Block, Header, SampleEntry, FORMAT_VERSION};
+        use vms_core::vms::writer::{FileRecordingWriter, RecordingWriter};
+        let d = TempDir::new("idxcresce");
+        let dir = ensure_camera_dir(d.path(), "webcam").unwrap();
+        let mut w = FileRecordingWriter::create(&dir.join("webcam_a.vms")).unwrap();
+        let h = Header {
+            version: FORMAT_VERSION,
+            creation_unix_ms: 5_000_000,
+            source_uri: "webcam://0".into(),
+            video_present: true,
+            video: VideoTrackInfo { codec: VideoCodec::H264, timescale: 90_000, width: 640, height: 480, extradata: Vec::new() },
+            ..Default::default()
+        };
+        w.write_header(&h).unwrap();
+        let mut bloco = |w: &mut FileRecordingWriter, i: u32| {
+            let ms = 5_000_000 + i as i64 * 1000;
+            let data = vec![0, 0, 0, 1, if i % 4 == 0 { 0x65 } else { 0x41 }, i as u8];
+            w.write_block(&Block {
+                seq: i,
+                start_unix_ms: ms,
+                samples: vec![SampleEntry { track_id: 0, flags: (i % 4 == 0) as u8 | 0x06, pts: i as i64 * 90_000, payload_offset: 0, payload_size: data.len() as u32 }],
+                payload: data,
+                video_anchor_ms: ms,
+                audio_anchor_ms: 0,
+            })
+            .unwrap();
+        };
+        for i in 0..2 {
+            bloco(&mut w, i);
+        }
+        let c = IndexCache::new(d.path(), None, vms_core::log::null());
+        assert_eq!(c.list_files("webcam")[0].end_ms, 5_001_000 + ASSUMED_LAST_BLOCK_MS);
+        for i in 2..40 {
+            bloco(&mut w, i);
+        }
+        let l = c.list_files("webcam");
+        assert!(!l[0].closed);
+        assert_eq!(l[0].end_ms, 5_039_000 + ASSUMED_LAST_BLOCK_MS, "o fim acompanha o que foi gravado");
+        w.close(true);
     }
 }
