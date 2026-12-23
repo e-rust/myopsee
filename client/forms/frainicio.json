@@ -16,6 +16,7 @@
         "radius": 0,
         "height": 64,
         "align": "top",
+        "max_width": 880,
         "padding": [4, 12],
         "children": [
           {
@@ -35,7 +36,7 @@
           {
             "class": "Button",
             "name": "btnAtualizar",
-            "icon": "vms-atualizar",
+            "icon": "refresh",
             "icon_size": 24,
             "width": 40,
             "height": 40,
@@ -49,7 +50,7 @@
           {
             "class": "Button",
             "name": "btnModo",
-            "icon": "vms-grade",
+            "icon": "grid",
             "icon_size": 24,
             "width": 40,
             "height": 40,
@@ -77,6 +78,7 @@
         "item_height": 80,
         "on_bind": "drLista_bind",
         "align": "client",
+        "max_width": 856,
         "margins": [12, 4, 12, 0],
         "children": [
           {
@@ -106,7 +108,7 @@
                   {
                     "class": "Button",
                     "name": "btnSecao",
-                    "icon": "vms-dir",
+                    "icon": "chevron-right",
                     "icon_size": 22,
                     "width": 36,
                     "height": 36,
@@ -168,7 +170,7 @@
                   {
                     "class": "Icon",
                     "name": "icoDir",
-                    "icon": "vms-dir",
+                    "icon": "chevron-right",
                     "color": "text_muted",
                     "align": "right",
                     "margins": [8, 0, 0, 0]
@@ -231,7 +233,8 @@
         "columns": 2,
         "on_bind": "drGrade_bind",
         "align": "client",
-        "margins": [12, 4, 12, 0],
+        "max_width": 868,
+        "margins": [6, 4, 6, 0],
         "visible": false,
         "children": [
           {

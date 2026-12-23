@@ -4,7 +4,7 @@
 //! `server=<nome>` é de um servidor cadastrado e segue para ele (com o Basic do
 //! cadastro e os `X-Vms-*` de volta); sem `server`, é das câmeras do próprio app.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use base64::Engine;
@@ -283,13 +283,10 @@ impl Handler for SharedApp {
     }
 }
 
-pub fn data_dir_or(dir: Option<&Path>) -> PathBuf {
-    dir.map(Path::to_path_buf).unwrap_or_else(crate::cameras::documents_dir)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::Path;
     use std::sync::Mutex;
     use vms_core::clock::SystemClock;
     use vms_core::log::MemoryLogger;

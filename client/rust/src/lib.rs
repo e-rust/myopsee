@@ -8,6 +8,7 @@ pub mod generated;
 /// O decodificador de vídeo: FFmpeg no desktop, MediaCodec no Android.
 pub mod decod;
 pub mod exportar;
+mod rede;
 
 /// Cria o aplicativo: tema, idioma, assets e os forms marcados como "criar no início",
 /// com os handlers de todos os forms registrados.
@@ -18,7 +19,6 @@ pub fn app() -> Result<aylis::Application, aylis::Error> {
     let mut app = aylis::Application::bundled(aylis::include_project!())?;
     generated::register(&mut app.ui);
     icones::registrar(&mut app.ui);
-    linhas::registrar(&mut app.ui);
     Ok(app)
 }
 
@@ -29,15 +29,6 @@ pub fn tamanho(ui: &aylis::prelude::Ui, id: aylis::prelude::ComponentId) -> (f32
     ui.absolute_rect(id).map_or((0.0, 0.0), |r| (r.width, r.height))
 }
 
-/// Uma cor para os `set_color`/`set_fill` do código: `#rrggbb` é a própria cor, outro texto
-/// é o nome de uma cor do tema (`danger`, `text_muted`), e vazio volta à do estilo.
-pub fn cor(s: &str) -> aylis::prelude::handles::ColorRef {
-    match aylis::prelude::Color::from_hex(s) {
-        Some(c) if s.trim_start().starts_with('#') => c.into(),
-        _ => aylis::prelude::handles::ColorRef::token(s),
-    }
-}
-
 // =====================================================================================
 // Os ícones da interface: os mesmos <symbol> da página antiga (traço de 24 × 24).
 
@@ -46,21 +37,9 @@ pub mod icones {
 
     /// (nome, traço, preenchimento). Retângulos e círculos viraram caminho.
     const ICONES: &[(&str, &str, &str)] = &[
-        ("vms-voltar", "M19 12H5M11 6l-6 6 6 6", ""),
-        ("vms-mais", "M12 5v14M5 12h14", ""),
-        ("vms-menu", "", "M13.8 5a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0zM13.8 12a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0zM13.8 19a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0z"),
         ("vms-serv", "M5 4h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM5 13h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2zM6.8 7.5h.4M6.8 16.5h.4", ""),
         ("vms-aparelho", "M8.5 2.5h7A2.5 2.5 0 0 1 18 5v14a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 19V5a2.5 2.5 0 0 1 2.5-2.5zM10.5 18.5h3", ""),
-        ("vms-atualizar", "M20.4 12a8.4 8.4 0 1 1-2.5-6M21 4.5v4h-4", ""),
-        ("vms-dir", "M9.5 6l6 6-6 6", ""),
-        ("vms-param", "M4 7h9M19 7h1M4 17h3M13 17h7M18.2 7a2.2 2.2 0 1 1-4.4 0a2.2 2.2 0 1 1 4.4 0zM12.2 17a2.2 2.2 0 1 1-4.4 0a2.2 2.2 0 1 1 4.4 0z", ""),
         ("vms-mov", "M14.3 12a2.3 2.3 0 1 1-4.6 0a2.3 2.3 0 1 1 4.6 0zM8.1 8.1a5.5 5.5 0 0 0 0 7.8M15.9 15.9a5.5 5.5 0 0 0 0-7.8M5.3 5.3a9.5 9.5 0 0 0 0 13.4M18.7 18.7a9.5 9.5 0 0 0 0-13.4", ""),
-        ("vms-fixar", "M9 3.5h6l-1 5.5 3.5 3.5V14h-11v-1.5L10 9zM12 14v6.5", ""),
-        // A tela inicial em grade (com as prévias) ou em lista.
-        ("vms-grade", "M5 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM15 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM5 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zM15 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z", ""),
-        // Capturar o quadro (uma câmera fotográfica).
-        ("vms-foto", "M4.5 7.5h3l1.8-2.5h5.4l1.8 2.5h3a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9a1.5 1.5 0 0 1 1.5-1.5zM15.5 13a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0z", ""),
-        ("vms-lista", "M9 6h11M9 12h11M9 18h11M4.5 6h.5M4.5 12h.5M4.5 18h.5", ""),
     ];
 
     pub fn registrar(ui: &mut Ui) {
@@ -90,7 +69,10 @@ pub mod nucleo {
 
     /// A pasta do cadastro (Documentos, como sempre; `MYOPSEE_DATA_DIR` troca).
     pub fn pasta() -> std::path::PathBuf {
-        myopsee::app::data_dir_or(std::env::var_os("MYOPSEE_DATA_DIR").map(std::path::PathBuf::from).as_deref())
+        std::env::var_os("MYOPSEE_DATA_DIR")
+            .map(std::path::PathBuf::from)
+            .or_else(|| aylis::platform::known_folder(aylis::core::KnownFolder::Documents))
+            .unwrap_or_else(|| ".".into())
     }
 
     /// O roteador do app, criado na primeira vez.
@@ -104,10 +86,7 @@ pub mod nucleo {
                 dir,
                 log: log.clone(),
                 clock: clock.clone(),
-                #[cfg(windows)]
-                upstream: Arc::new(myopsee::upstream::WinHttp),
-                #[cfg(not(windows))]
-                upstream: Arc::new(myopsee::upstream::UreqHttp),
+                upstream: Arc::new(crate::rede::HttpAylis),
                 starter: myopsee::live::default_starter(log, clock),
             })
         })
@@ -181,6 +160,8 @@ pub mod nucleo {
 pub mod estado {
     use std::cell::RefCell;
 
+    use aylis::core::storage;
+    use aylis::prelude::Ui;
     use serde_json::Value;
 
     /// Um dia gravado.
@@ -246,18 +227,18 @@ pub mod estado {
 
     // -------------------------------------------------------------- preferências
 
-    fn arquivo() -> std::path::PathBuf {
-        crate::nucleo::pasta().join("myopsee-app.json")
+    /// Uma preferência do app, no armazenamento do Aylis; a de antes dele vem do
+    /// `myopsee-app.json`, até ser guardada de novo.
+    pub fn preferencia(ui: &Ui, chave: &str) -> Value {
+        let ler = |t: String| serde_json::from_str::<Value>(&t).ok();
+        storage::get(ui, chave)
+            .and_then(ler)
+            .or_else(|| std::fs::read_to_string(crate::nucleo::pasta().join("myopsee-app.json")).ok().and_then(ler)?.get(chave).cloned())
+            .unwrap_or(Value::Null)
     }
 
-    pub fn preferencia(chave: &str) -> Value {
-        std::fs::read_to_string(arquivo()).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v.get(chave).cloned()).unwrap_or(Value::Null)
-    }
-
-    pub fn guardar_preferencia(chave: &str, valor: Value) {
-        let mut v = std::fs::read_to_string(arquivo()).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).filter(Value::is_object).unwrap_or_else(|| serde_json::json!({}));
-        v[chave] = valor;
-        let _ = std::fs::write(arquivo(), v.to_string());
+    pub fn guardar_preferencia(ui: &mut Ui, chave: &str, valor: Value) {
+        let _ = storage::set(ui, chave, &valor.to_string());
     }
 }
 
@@ -265,6 +246,7 @@ pub mod estado {
 // Textos: hora local, duração, bytes, o rótulo do dia.
 
 pub mod texto {
+    use aylis::core::Date;
     use vms_core::clock::{local_from_utc_ms, local_offset_ms, unix_ms};
 
     pub fn agora_ms() -> i64 {
@@ -307,95 +289,22 @@ pub mod texto {
     /// "hoje, 10/11" ou "seg, 09/11", de um "2026-11-09".
     pub fn rotulo_dia(dia: &str) -> String {
         const SEMANA: [&str; 7] = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
-        let p: Vec<&str> = dia.split('-').collect();
-        let [a, m, d] = p[..] else { return dia.to_owned() };
-        let (Ok(a), Ok(mm), Ok(dd)) = (a.parse::<i64>(), m.parse::<i64>(), d.parse::<i64>()) else { return dia.to_owned() };
-        // Dias desde 1970-01-01 (quinta-feira).
-        let (y, mo) = if mm <= 2 { (a - 1, mm + 12) } else { (a, mm) };
-        let dias = 365 * y + y / 4 - y / 100 + y / 400 + (153 * (mo - 3) + 2) / 5 + dd - 719_469;
-        let semana = (dias + 4).rem_euclid(7) as usize;
-        let hoje = local_from_utc_ms(unix_ms());
-        let mesmo = hoje.year as i64 == a && hoje.month as i64 == mm && hoje.day as i64 == dd;
-        format!("{}, {}/{}", if mesmo { "hoje" } else { SEMANA[semana] }, d, m)
+        let Some(d) = Date::parse_iso(dia) else { return dia.to_owned() };
+        // 1970-01-01 foi uma quinta-feira.
+        let semana = SEMANA[(d.to_days() + 4).rem_euclid(7) as usize];
+        format!("{}, {:02}/{:02}", if d == Date::today() { "hoje" } else { semana }, d.day(), d.month())
     }
 }
 
-// =====================================================================================
-// As linhas de um DataRepeater: de qual registro é o componente clicado, e as peças da
-// linha que os `bindings` não alcançam (cor, visibilidade).
-
-pub mod linhas {
-    use aylis::prelude::instances::form_handler;
-    use aylis::prelude::{ComponentId, EventArgs, Ui, VirtualList};
-
-    use crate::generated::{FraCameras, FraDias, FraInicio, FraParametros, FraPosicoes, FraServidor, FraServidores};
-
-    type Handler = Box<dyn Fn(&mut Ui, ComponentId, &EventArgs)>;
-
-    /// Os eventos de dentro das linhas de um DataRepeater.
-    ///
-    /// A linha é uma cópia do modelo e um escopo de nomes próprio: o `form_of` de um botão
-    /// dela para na linha, e o Aylis procura o handler em `"<linha>.btnLado_click"`, com o
-    /// nome vazio — o `"fraInicio.btnLado_click"` gerado nunca é achado. Aqui os mesmos
-    /// handlers entram também sem o form; cada um acha a instância dele subindo da linha,
-    /// e só o do form certo roda (os outros não acham instância e não fazem nada).
-    pub fn registrar(ui: &mut Ui) {
-        let mut geral = |nome: &str, hs: Vec<Handler>| {
-            ui.register_handler(nome, move |ui, s, a| {
-                for h in &hs {
-                    h(ui, s, a);
-                }
-            });
-        };
-        geral("crdItem_click", vec![
-            Box::new(form_handler(FraInicio::crdItem_click)),
-            Box::new(form_handler(FraServidores::crdItem_click)),
-            Box::new(form_handler(FraCameras::crdItem_click)),
-            Box::new(form_handler(FraDias::crdItem_click)),
-        ]);
-        geral("btnLado_click", vec![
-            Box::new(form_handler(FraInicio::btnLado_click)),
-            Box::new(form_handler(FraServidores::btnLado_click)),
-            Box::new(form_handler(FraCameras::btnLado_click)),
-        ]);
-        geral("pnlSecao_click", vec![Box::new(form_handler(FraInicio::pnlSecao_click))]);
-        geral("btnSecao_click", vec![Box::new(form_handler(FraInicio::btnSecao_click))]);
-        geral("edtUrl_change", vec![Box::new(form_handler(FraServidor::edtUrl_change))]);
-        geral("swTailscale_change", vec![Box::new(form_handler(FraServidor::swTailscale_change))]);
-        geral("btnRemover_click", vec![Box::new(form_handler(FraServidor::btnRemover_click))]);
-        geral("edtValor_change", vec![Box::new(form_handler(FraParametros::edtValor_change))]);
-        geral("btnApagar_click", vec![Box::new(form_handler(FraPosicoes::btnApagar_click))]);
-        geral("btnGuardar_click", vec![Box::new(form_handler(FraPosicoes::btnGuardar_click))]);
-    }
-
-    /// O índice do registro da linha onde está `quem` (um botão, um cartão).
-    pub fn indice(ui: &Ui, lista: ComponentId, quem: ComponentId) -> Option<usize> {
-        let mut c = Some(quem);
-        while let Some(id) = c {
-            let pai = ui.parent(id);
-            if pai == Some(lista) {
-                return VirtualList::visible(ui, lista).into_iter().find(|&i| VirtualList::item(ui, lista, i) == Some(id));
-            }
-            c = pai;
-        }
-        None
-    }
-
-    /// Uma peça da linha `i`, pelo nome que ela tem no modelo. Os `bindings` só põem texto;
-    /// o resto (a cor do pino, mostrar a seção ou o cartão) passa por aqui.
-    pub fn peca(ui: &Ui, lista: ComponentId, i: usize, nome: &str) -> Option<ComponentId> {
-        let linha = VirtualList::item(ui, lista, i)?;
-        ui.find_in(linha, nome)
-    }
-
-    /// Põe uma propriedade numa peça da linha `i` (os `bindings` não estão preenchendo
-    /// as linhas: o `on_bind` faz o trabalho deles).
-    pub fn por(ui: &mut Ui, lista: ComponentId, i: usize, nome: &str, prop: &str, valor: impl Into<aylis::prelude::PropValue>) {
-        if let Some(id) = peca(ui, lista, i, nome) {
-            let _ = ui.set_prop(id, prop, valor.into());
-        }
+/// Põe uma propriedade na peça `peca` (do modelo, pelo acesso tipado) da linha `i` da lista.
+pub fn por_na_linha(ui: &mut aylis::prelude::Ui, lista: aylis::prelude::ComponentId, i: usize, peca: aylis::prelude::ComponentId, prop: &str, valor: impl Into<aylis::prelude::PropValue>) {
+    if let Some(id) = aylis::prelude::VirtualList::part(ui, lista, i, peca) {
+        let _ = ui.set_prop(id, prop, valor.into());
     }
 }
+
+/// A coluna dos menus na tela larga (o `max_width` dos forms): até 880 px, no meio.
+pub const COLUNA: f32 = 880.0;
 
 // =====================================================================================
 // O player: busca fragmentos .vms pelo roteador, decodifica com o FFmpeg e entrega os
@@ -1095,31 +1004,6 @@ pub mod fala {
             self.pendente.clear();
             out
         }
-    }
-}
-
-// =====================================================================================
-// Tela larga: a lista vira uma coluna centrada de até 880 px, em vez de uma linha de
-// 2000 px com um botão em cada ponta (o `@media (min-width: 900px)` da página). Só os
-// menus: o vídeo continua ocupando tudo.
-
-pub mod coluna {
-    use aylis::prelude::{Bounds, ComponentId, Ui};
-
-    pub const LARGURA: f32 = 880.0;
-
-    /// Põe as margens laterais de cada controle para ele caber na coluna do form `form`;
-    /// `minimo` é a margem de sempre (a da tela estreita).
-    pub fn ajustar(ui: &mut Ui, form: ComponentId, itens: &[(ComponentId, f32)]) {
-        let largura = super::tamanho(ui, form).0;
-        let sobra = ((largura - LARGURA) / 2.0).max(0.0);
-        for &(id, minimo) in itens {
-            if let Some(c) = ui.control_mut(id) {
-                let m = c.margins();
-                c.set_margins(Bounds::new(sobra + minimo, m.top, sobra + minimo, m.bottom));
-            }
-        }
-        ui.invalidate();
     }
 }
 

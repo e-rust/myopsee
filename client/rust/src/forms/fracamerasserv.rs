@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 
 use crate::generated::FraCamerasServ;
 use crate::generated::principal::{Ir, navegar};
-use crate::{coluna, estado, nucleo};
+use crate::{estado, nucleo};
 
 #[derive(Default)]
 pub struct Data {
@@ -50,11 +50,6 @@ impl FraCamerasServ {
 // Os handlers têm o nome do componente (`btnSalvar_click`).
 #[allow(non_snake_case)]
 impl FraCamerasServ {
-    pub fn fraCamerasServ_resize(&mut self, ui: &mut Ui, sender: crate::generated::Form) {
-        let _ = sender;
-        coluna::ajustar(ui, self.form.id, &[(self.pnlTopo.id, 0.0), (self.drCams.id, 12.0)]);
-    }
-
     pub fn btnVoltar_click(&mut self, ui: &mut Ui, sender: crate::generated::Button) {
         navegar(ui, sender.id, Ir::VoltarCameras);
     }

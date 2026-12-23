@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 
 use crate::generated::FraCameras;
 use crate::generated::principal::{Ir, Volta, navegar};
-use crate::{coluna, estado, linhas, nucleo, texto};
+use crate::{COLUNA, estado, nucleo, texto, por_na_linha};
 
 #[derive(Clone, Default)]
 struct Cam {
@@ -90,7 +90,7 @@ impl FraCameras {
     }
 
     fn cam_de(&self, ui: &Ui, quem: ComponentId) -> Option<Cam> {
-        linhas::indice(ui, self.drLista.id, quem).and_then(|i| self.data.cams.get(i).cloned())
+        VirtualList::index_of(ui, self.drLista.id, quem).and_then(|i| self.data.cams.get(i).cloned())
     }
 }
 
@@ -99,10 +99,9 @@ impl FraCameras {
 impl FraCameras {
     pub fn fraCameras_resize(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let _ = (sender, args);
-        coluna::ajustar(ui, self.form.id, &[(self.pnlTopo.id, 0.0), (self.drLista.id, 12.0)]);
         // O menu fica ancorado no botão que o abre.
         let w = crate::tamanho(ui, self.form.id).0;
-        let lado = ((w - coluna::LARGURA) / 2.0).max(0.0);
+        let lado = ((w - COLUNA) / 2.0).max(0.0);
         self.pnlMenu.set_left(ui, (w - lado - 240.0 - 12.0).max(4.0) as f64);
     }
 
@@ -124,21 +123,17 @@ impl FraCameras {
         let Some(c) = self.data.cams.get(i).cloned() else { return };
         let com_servidor = !self.data.escopo.is_empty();
         let lista = sender;
-        let mut por = |nome: &str, prop: &str, valor: PropValue| {
-            if let Some(id) = linhas::peca(ui, lista, i, nome) {
-                let _ = ui.set_prop(id, prop, valor);
-            }
-        };
-        por("crdItem", "visible", (c.tipo == "camera").into());
-        por("lblVazio", "visible", (c.tipo != "camera").into());
-        por("lblVazio", "color", (if c.tipo == "erro" { "danger" } else { "text_muted" }).into());
-        por("layPinEstado", "visible", c.sabe.into());
-        por("pinEstado", "fill", (if c.viva { "ok" } else { "border" }).into());
-        por("pinEstado", "stroke", (if c.viva { "#7EE2A82E" } else { "#8B919424" }).into());
-        por("btnLado", "text", (if com_servidor { "histórico" } else { "editar" }).into());
-        por("lblNome", "text", c.nome.clone().into());
-        por("lblSub", "text", c.sub.clone().into());
-        por("lblVazio", "text", c.sub.clone().into());
+        let mut por = |peca: ComponentId, prop: &str, valor: PropValue| por_na_linha(ui, lista, i, peca, prop, valor);
+        por(self.crdItem.id, "visible", (c.tipo == "camera").into());
+        por(self.lblVazio.id, "visible", (c.tipo != "camera").into());
+        por(self.lblVazio.id, "color", (if c.tipo == "erro" { "danger" } else { "text_muted" }).into());
+        por(self.layPinEstado.id, "visible", c.sabe.into());
+        por(self.pinEstado.id, "fill", (if c.viva { "ok" } else { "border" }).into());
+        por(self.pinEstado.id, "stroke", (if c.viva { "#7EE2A82E" } else { "#8B919424" }).into());
+        por(self.btnLado.id, "text", (if com_servidor { "histórico" } else { "editar" }).into());
+        por(self.lblNome.id, "text", c.nome.clone().into());
+        por(self.lblSub.id, "text", c.sub.clone().into());
+        por(self.lblVazio.id, "text", c.sub.clone().into());
     }
 
     pub fn crdItem_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {

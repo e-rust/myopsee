@@ -3,6 +3,7 @@
 
 #[allow(unused_imports)]
 use aylis::prelude::*;
+use aylis::prelude::handles::ColorRef;
 
 // O cadastro de um servidor: nome, as rotas até ele (a da rede de casa, a da tailnet) e a
 // credencial, que é do servidor e não da rota.
@@ -11,7 +12,7 @@ use serde_json::{Value, json};
 
 use crate::generated::FraServidor;
 use crate::generated::principal::{Ir, navegar};
-use crate::{coluna, estado, linhas, nucleo};
+use crate::{estado, nucleo, por_na_linha};
 
 /// Uma rota em edição: endereço, se é a da tailnet, e o que a sonda disse dela.
 #[derive(Clone, Default)]
@@ -79,7 +80,7 @@ impl FraServidor {
 
     fn recado(&mut self, ui: &mut Ui, texto: &str, erro: bool) {
         self.lblErro.set_text(ui, texto);
-        self.lblErro.set_color(ui, crate::cor(if erro { "danger" } else { "text" }));
+        self.lblErro.set_color(ui, ColorRef::token(if erro { "danger" } else { "text" }));
     }
 
     fn pintar_rotas(&mut self, ui: &mut Ui) {
@@ -197,17 +198,6 @@ impl FraServidor {
 // Os handlers têm o nome do componente (`btnSalvar_click`).
 #[allow(non_snake_case)]
 impl FraServidor {
-    pub fn fraServidor_resize(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
-        let _ = (sender, args);
-        let largura = crate::tamanho(ui, self.form.id).0;
-        let lado = ((largura - coluna::LARGURA) / 2.0).max(0.0) + 12.0;
-        if let Some(c) = ui.control_mut(self.sbForm.id) {
-            let p = c.padding();
-            c.set_padding(Bounds::new(lado, p.top, lado, p.bottom));
-        }
-        coluna::ajustar(ui, self.form.id, &[(self.pnlTopo.id, 0.0)]);
-    }
-
     pub fn btnVoltar_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let _ = args;
         navegar(ui, sender, Ir::Servidores);
@@ -218,15 +208,15 @@ impl FraServidor {
         let EventArgs::Value(PropValue::Int(i)) = args else { return };
         let i = *i as usize;
         let Some(r) = self.data.rotas.get(i).cloned() else { return };
-        linhas::por(ui, sender, i, "edtUrl", "text", r.url.clone());
-        linhas::por(ui, sender, i, "lblEstado", "text", r.estado.clone());
-        if let Some(sw) = linhas::peca(ui, sender, i, "swTailscale") {
+        por_na_linha(ui, sender, i, self.edtUrl.id, "text", r.url.clone());
+        por_na_linha(ui, sender, i, self.lblEstado.id, "text", r.estado.clone());
+        if let Some(sw) = VirtualList::part(ui, sender, i, self.swTailscale.id) {
             let _ = ui.set_prop(sw, "checked", r.tailscale);
         }
-        if let Some(e) = linhas::peca(ui, sender, i, "edtUrl") {
+        if let Some(e) = VirtualList::part(ui, sender, i, self.edtUrl.id) {
             let _ = ui.set_prop(e, "placeholder", if r.tailscale { "https://servidor.tailnet.ts.net" } else { "http://192.168.100.4:8554" });
         }
-        if let Some(l) = linhas::peca(ui, sender, i, "lblEstado") {
+        if let Some(l) = VirtualList::part(ui, sender, i, self.lblEstado.id) {
             let _ = ui.set_prop(l, "color", match r.ok {
                 Some(true) => "ok",
                 Some(false) => "danger",
@@ -236,7 +226,7 @@ impl FraServidor {
     }
 
     pub fn edtUrl_change(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
-        let Some(i) = linhas::indice(ui, self.drRotas.id, sender) else { return };
+        let Some(i) = VirtualList::index_of(ui, self.drRotas.id, sender) else { return };
         if let (Some(r), Some(t)) = (self.data.rotas.get_mut(i), args.text()) {
             r.url = t.to_owned();
         }
@@ -244,7 +234,7 @@ impl FraServidor {
 
     /// Só uma rota pode ser a da tailnet: são caminhos para o mesmo lugar.
     pub fn swTailscale_change(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
-        let Some(i) = linhas::indice(ui, self.drRotas.id, sender) else { return };
+        let Some(i) = VirtualList::index_of(ui, self.drRotas.id, sender) else { return };
         let ligado = matches!(args, EventArgs::Value(PropValue::Bool(true)));
         if self.data.rotas.get(i).is_some_and(|r| r.tailscale == ligado) {
             return;
@@ -260,7 +250,7 @@ impl FraServidor {
 
     pub fn btnRemover_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let _ = args;
-        let Some(i) = linhas::indice(ui, self.drRotas.id, sender) else { return };
+        let Some(i) = VirtualList::index_of(ui, self.drRotas.id, sender) else { return };
         if i < self.data.rotas.len() {
             self.data.rotas.remove(i);
         }

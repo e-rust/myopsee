@@ -98,6 +98,8 @@
     "veu": "#00000099"
   },
   "locale": "pt-BR",
+  "system_roots": true,
+  "features": ["http"],
   "publish": {
     "app_name": "Myopsee",
     "version": "0.3.0",

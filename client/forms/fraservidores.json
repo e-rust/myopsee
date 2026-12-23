@@ -7,7 +7,6 @@
     "width": 900,
     "height": 700,
     "fill": "sup",
-    "on_resize": "fraServidores_resize",
     "children": [
       {
         "class": "Panel",
@@ -16,12 +15,13 @@
         "radius": 0,
         "height": 64,
         "align": "top",
+        "max_width": 880,
         "padding": [4, 12],
         "children": [
           {
             "class": "Button",
             "name": "btnVoltar",
-            "icon": "vms-voltar",
+            "icon": "arrow-left",
             "icon_size": 24,
             "width": 40,
             "height": 40,
@@ -50,6 +50,8 @@
         "color": "text_muted",
         "height": 84,
         "align": "top",
+        "max_width": 856,
+        "margins": [12, 0],
         "visible": false
       },
       {
@@ -59,6 +61,7 @@
         "item_height": 80,
         "on_bind": "drLista_bind",
         "align": "client",
+        "max_width": 856,
         "margins": [12, 4, 12, 0],
         "children": [
           {
@@ -80,7 +83,7 @@
                   {
                     "class": "Icon",
                     "name": "icoDir",
-                    "icon": "vms-dir",
+                    "icon": "chevron-right",
                     "color": "text_muted",
                     "align": "right",
                     "margins": [8, 0, 0, 0]
@@ -131,7 +134,7 @@
         "class": "Button",
         "name": "btnNovo",
         "text": "servidor",
-        "icon": "vms-mais",
+        "icon": "plus",
         "left": 752,
         "top": 628,
         "width": 132,

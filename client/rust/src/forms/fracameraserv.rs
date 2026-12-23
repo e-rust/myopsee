@@ -3,6 +3,7 @@
 
 #[allow(unused_imports)]
 use aylis::prelude::*;
+use aylis::prelude::handles::ColorRef;
 
 // Uma câmera do cadastro DO SERVIDOR. O que ela NÃO faz, de propósito:
 //
@@ -18,7 +19,7 @@ use serde_json::{Value, json};
 
 use crate::generated::FraCameraServ;
 use crate::generated::principal::{Ir, navegar};
-use crate::{coluna, estado, linhas, nucleo};
+use crate::{estado, nucleo, por_na_linha};
 
 const ALTURA_ROTA: usize = 296;
 
@@ -61,7 +62,7 @@ impl FraCameraServ {
 
     fn recado(&mut self, ui: &mut Ui, texto: &str, erro: bool) {
         self.lblMsg.set_text(ui, texto);
-        self.lblMsg.set_color(ui, crate::cor(if erro { "danger" } else { "text" }));
+        self.lblMsg.set_color(ui, ColorRef::token(if erro { "danger" } else { "text" }));
     }
 
     fn pintar_rotas(&mut self, ui: &mut Ui) {
@@ -72,7 +73,7 @@ impl FraCameraServ {
     }
 
     fn campo_da_rota(&mut self, ui: &Ui, sender: ComponentId, campo: &str, valor: String) {
-        let Some(i) = linhas::indice(ui, self.drRotas.id, sender) else { return };
+        let Some(i) = VirtualList::index_of(ui, self.drRotas.id, sender) else { return };
         if let Some(r) = self.data.rotas.get_mut(i) {
             r[campo] = valor.into();
         }
@@ -118,17 +119,6 @@ impl FraCameraServ {
 // Os handlers têm o nome do componente (`btnSalvar_click`).
 #[allow(non_snake_case)]
 impl FraCameraServ {
-    pub fn fraCameraServ_resize(&mut self, ui: &mut Ui, sender: crate::generated::Form) {
-        let _ = sender;
-        let largura = crate::tamanho(ui, self.form.id).0;
-        let lado = ((largura - coluna::LARGURA) / 2.0).max(0.0) + 12.0;
-        if let Some(c) = ui.control_mut(self.sbForm.id) {
-            let p = c.padding();
-            c.set_padding(Bounds::new(lado, p.top, lado, p.bottom));
-        }
-        coluna::ajustar(ui, self.form.id, &[(self.pnlTopo.id, 0.0)]);
-    }
-
     pub fn btnVoltar_click(&mut self, ui: &mut Ui, sender: crate::generated::Button) {
         navegar(ui, sender.id, Ir::CamerasServ);
     }
@@ -201,18 +191,18 @@ impl FraCameraServ {
         let Some(r) = self.data.rotas.get(i).cloned() else { return };
         let lista = sender.id;
         let s = |v: &Value| v.as_str().unwrap_or("").to_owned();
-        linhas::por(ui, lista, i, "lblRotaTitulo", "text", if i == 0 { "preferido".to_owned() } else { format!("alternativo {i}") });
-        linhas::por(ui, lista, i, "edtRotaUrl", "text", s(&r["url"]));
-        linhas::por(ui, lista, i, "edtRotaUsuario", "text", s(&r["user"]));
-        linhas::por(ui, lista, i, "edtRotaSenha", "text", s(&r["password"]));
-        linhas::por(ui, lista, i, "edtRotaTransporte", "text", r["transport"].as_str().unwrap_or("tcp,udp").to_owned());
+        por_na_linha(ui, lista, i, self.lblRotaTitulo.id, "text", if i == 0 { "preferido".to_owned() } else { format!("alternativo {i}") });
+        por_na_linha(ui, lista, i, self.edtRotaUrl.id, "text", s(&r["url"]));
+        por_na_linha(ui, lista, i, self.edtRotaUsuario.id, "text", s(&r["user"]));
+        por_na_linha(ui, lista, i, self.edtRotaSenha.id, "text", s(&r["password"]));
+        por_na_linha(ui, lista, i, self.edtRotaTransporte.id, "text", r["transport"].as_str().unwrap_or("tcp,udp").to_owned());
         let guardada = r["temSenha"].as_bool() == Some(true);
-        linhas::por(ui, lista, i, "edtRotaSenha", "placeholder", if guardada { "Senha (guardada; escreva para trocar)" } else { "Senha" });
-        linhas::por(ui, lista, i, "btnRemoverRota", "visible", self.data.rotas.len() > 1);
+        por_na_linha(ui, lista, i, self.edtRotaSenha.id, "placeholder", if guardada { "Senha (guardada; escreva para trocar)" } else { "Senha" });
+        por_na_linha(ui, lista, i, self.btnRemoverRota.id, "visible", self.data.rotas.len() > 1);
     }
 
     pub fn btnRemoverRota_click(&mut self, ui: &mut Ui, sender: crate::generated::Button) {
-        let Some(i) = linhas::indice(ui, self.drRotas.id, sender.id) else { return };
+        let Some(i) = VirtualList::index_of(ui, self.drRotas.id, sender.id) else { return };
         if self.data.rotas.len() > 1 && i < self.data.rotas.len() {
             self.data.rotas.remove(i);
         }

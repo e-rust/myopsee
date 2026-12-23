@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 use crate::estado::Dia;
 use crate::generated::FraDias;
 use crate::generated::principal::{Ir, navegar};
-use crate::{coluna, estado, linhas, nucleo, texto};
+use crate::{estado, nucleo, texto, por_na_linha};
 
 #[derive(Default)]
 pub struct Data {
@@ -75,11 +75,6 @@ impl FraDias {
 // Os handlers têm o nome do componente (`btnSalvar_click`).
 #[allow(non_snake_case)]
 impl FraDias {
-    pub fn fraDias_resize(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
-        let _ = (sender, args);
-        coluna::ajustar(ui, self.form.id, &[(self.pnlTopo.id, 0.0), (self.drLista.id, 12.0)]);
-    }
-
     pub fn btnVoltar_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let _ = args;
         navegar(ui, sender, Ir::VoltarDosDias);
@@ -89,23 +84,23 @@ impl FraDias {
         let EventArgs::Value(PropValue::Int(i)) = args else { return };
         let i = *i as usize;
         let eh_dia = self.data.dias.get(i).is_some_and(Option::is_some);
-        if let Some(id) = linhas::peca(ui, sender, i, "crdItem") {
+        if let Some(id) = VirtualList::part(ui, sender, i, self.crdItem.id) {
             let _ = ui.set_prop(id, "visible", eh_dia);
         }
-        if let Some(id) = linhas::peca(ui, sender, i, "lblVazio") {
+        if let Some(id) = VirtualList::part(ui, sender, i, self.lblVazio.id) {
             let _ = ui.set_prop(id, "visible", !eh_dia);
         }
         let Some((rotulo, sub, cob, erro)) = self.data.textos.get(i).cloned() else { return };
-        linhas::por(ui, sender, i, "lblRotulo", "text", rotulo);
-        linhas::por(ui, sender, i, "lblSub", "text", sub.clone());
-        linhas::por(ui, sender, i, "lblVazio", "text", sub);
-        linhas::por(ui, sender, i, "lblVazio", "color", if erro { "danger" } else { "text_muted" });
-        linhas::por(ui, sender, i, "pbCobertura", "value", cob);
+        por_na_linha(ui, sender, i, self.lblRotulo.id, "text", rotulo);
+        por_na_linha(ui, sender, i, self.lblSub.id, "text", sub.clone());
+        por_na_linha(ui, sender, i, self.lblVazio.id, "text", sub);
+        por_na_linha(ui, sender, i, self.lblVazio.id, "color", if erro { "danger" } else { "text_muted" });
+        por_na_linha(ui, sender, i, self.pbCobertura.id, "value", cob);
     }
 
     pub fn crdItem_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let _ = args;
-        let Some(i) = linhas::indice(ui, self.drLista.id, sender) else { return };
+        let Some(i) = VirtualList::index_of(ui, self.drLista.id, sender) else { return };
         let Some(Some(dia)) = self.data.dias.get(i).cloned() else { return };
         navegar(ui, sender, Ir::Gravacao { dia, ms: None });
     }

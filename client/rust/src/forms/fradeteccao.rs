@@ -3,6 +3,7 @@
 
 #[allow(unused_imports)]
 use aylis::prelude::*;
+use aylis::prelude::handles::ColorRef;
 
 // A sintonia do detector de movimento.
 //
@@ -398,7 +399,7 @@ impl FraDeteccao {
 
     fn msg(&mut self, ui: &mut Ui, t: &str, erro: bool) {
         self.lblMsg.set_text(ui, t);
-        self.lblMsg.set_color(ui, crate::cor(if erro { "danger" } else { "text_muted" }));
+        self.lblMsg.set_color(ui, ColorRef::token(if erro { "danger" } else { "text_muted" }));
     }
 
     fn periodo_ms(&self, ui: &Ui) -> i64 {
@@ -536,7 +537,7 @@ impl FraDeteccao {
         let t = format!("{}  ·  {txt}  ·  {:.2}%", texto::hhmmss(a.ms), a.score * 100.0);
         drop(g);
         self.lblSelo.set_text(ui, &t);
-        self.lblSelo.set_color(ui, crate::cor(cor));
+        self.lblSelo.set_color(ui, ColorRef::token(cor));
     }
 
     /// Escolhe o quadro `i` e pede a imagem daquele instante.
@@ -608,7 +609,7 @@ impl FraDeteccao {
         self.btnAnalisar.set_enabled(ui, false);
         self.msg(ui, &format!("analisando {} a {} no servidor...", texto::hhmmss(de), texto::hhmmss(ate)), false);
         self.lblSelo.set_text(ui, "analisando...");
-        self.lblSelo.set_color(ui, crate::cor("text"));
+        self.lblSelo.set_color(ui, ColorRef::token("text"));
         nucleo::pedir::<FraDeteccao>(ui, self.form.id, "GET", uri, Vec::new(), move |f, ui, r| {
             if f.data.geracao != ger {
                 return;

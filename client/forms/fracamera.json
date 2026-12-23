@@ -7,7 +7,6 @@
     "width": 900,
     "height": 700,
     "fill": "sup",
-    "on_resize": "fraCamera_resize",
     "children": [
       {
         "class": "Panel",
@@ -16,12 +15,13 @@
         "radius": 0,
         "height": 64,
         "align": "top",
+        "max_width": 880,
         "padding": [4, 12],
         "children": [
           {
             "class": "Button",
             "name": "btnVoltar",
-            "icon": "vms-voltar",
+            "icon": "arrow-left",
             "icon_size": 24,
             "width": 40,
             "height": 40,
@@ -46,6 +46,7 @@
         "class": "ScrollBox",
         "name": "sbForm",
         "align": "client",
+        "max_width": 880,
         "padding": [12, 4, 12, 88],
         "children": [
           {

@@ -3,6 +3,7 @@
 
 #[allow(unused_imports)]
 use aylis::prelude::*;
+use aylis::prelude::handles::ColorRef;
 
 // Os parâmetros do servidor (`/api/settings`) e a senha dele (`/api/auth/...`).
 
@@ -12,7 +13,7 @@ use serde_json::{Value, json};
 
 use crate::generated::FraParametros;
 use crate::generated::principal::{Ir, navegar};
-use crate::{coluna, estado, linhas, nucleo};
+use crate::{estado, nucleo, por_na_linha};
 
 #[derive(Default)]
 pub struct Data {
@@ -34,7 +35,7 @@ impl FraParametros {
 
     fn recado(&mut self, ui: &mut Ui, texto: &str, erro: bool) {
         self.lblErro.set_text(ui, texto);
-        self.lblErro.set_color(ui, crate::cor(if erro { "danger" } else { "text" }));
+        self.lblErro.set_color(ui, ColorRef::token(if erro { "danger" } else { "text" }));
     }
 
     /// O estado da senha. Servidor de versão anterior não tem a rota: o bloco some.
@@ -127,11 +128,6 @@ impl FraParametros {
 // Os handlers têm o nome do componente (`btnSalvar_click`).
 #[allow(non_snake_case)]
 impl FraParametros {
-    pub fn fraParametros_resize(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
-        let _ = (sender, args);
-        coluna::ajustar(ui, self.form.id, &[(self.pnlTopo.id, 0.0), (self.layTopo.id, 12.0), (self.drLista.id, 12.0)]);
-    }
-
     pub fn btnVoltar_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let _ = args;
         navegar(ui, sender, Ir::VoltarCameras);
@@ -168,29 +164,29 @@ impl FraParametros {
         let _ = (sender, args);
         let nova = self.edtSenhaNova.text(ui);
         if nova.chars().count() < 8 {
-            self.lblSenhaErro.set_color(ui, crate::cor("danger"));
+            self.lblSenhaErro.set_color(ui, ColorRef::token("danger"));
             self.lblSenhaErro.set_text(ui, "ao menos 8 caracteres");
             return;
         }
         if nova != self.edtSenhaRepita.text(ui) {
-            self.lblSenhaErro.set_color(ui, crate::cor("danger"));
+            self.lblSenhaErro.set_color(ui, ColorRef::token("danger"));
             self.lblSenhaErro.set_text(ui, "as duas não batem");
             return;
         }
-        self.lblSenhaErro.set_color(ui, crate::cor("text"));
+        self.lblSenhaErro.set_color(ui, ColorRef::token("text"));
         self.lblSenhaErro.set_text(ui, "gravando...");
         let corpo = json!({ "user": self.edtSenhaUsuario.text(ui).trim(), "password": nova }).to_string().into_bytes();
         let uri = nucleo::api("/api/auth/password", &estado::serv_atual());
         nucleo::pedir::<FraParametros>(ui, self.form.id, "POST", uri, corpo, |f, ui, r| {
             if !(200..300).contains(&r.status) {
                 let e = r.json_value()["error"].as_str().map_or_else(|| format!("erro {}", r.status), str::to_owned);
-                f.lblSenhaErro.set_color(ui, crate::cor("danger"));
+                f.lblSenhaErro.set_color(ui, ColorRef::token("danger"));
                 f.lblSenhaErro.set_text(ui, &e);
                 return;
             }
             f.carregar_senha(ui);
             // Trocar a senha derruba as sessões, e a credencial do cadastro virou a antiga.
-            f.lblSenhaErro.set_color(ui, crate::cor("text"));
+            f.lblSenhaErro.set_color(ui, ColorRef::token("text"));
             f.lblSenhaErro.set_text(ui, if estado::com_servidor() { "senha trocada — atualize-a no cadastro do servidor" } else { "senha trocada" });
         });
     }
@@ -205,12 +201,12 @@ impl FraParametros {
         let i = *i as usize;
         let Some(k) = self.data.visiveis.get(i).cloned() else { return };
         let v = self.data.mudados.get(&k).cloned().or_else(|| self.data.params.iter().find(|(c, _)| *c == k).map(|(_, v)| v.clone())).unwrap_or_default();
-        linhas::por(ui, sender, i, "lblChave", "text", k);
-        linhas::por(ui, sender, i, "edtValor", "text", v);
+        por_na_linha(ui, sender, i, self.lblChave.id, "text", k);
+        por_na_linha(ui, sender, i, self.edtValor.id, "text", v);
     }
 
     pub fn edtValor_change(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
-        let Some(i) = linhas::indice(ui, self.drLista.id, sender) else { return };
+        let Some(i) = VirtualList::index_of(ui, self.drLista.id, sender) else { return };
         let (Some(k), Some(t)) = (self.data.visiveis.get(i).cloned(), args.text()) else { return };
         let original = self.data.params.iter().find(|(c, _)| *c == k).map(|(_, v)| v.clone()).unwrap_or_default();
         if t == original && !self.data.mudados.contains_key(&k) {

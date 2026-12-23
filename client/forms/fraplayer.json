@@ -71,7 +71,7 @@
               {
                 "class": "Button",
                 "name": "btnVoltar",
-                "icon": "vms-voltar",
+                "icon": "arrow-left",
                 "icon_size": 24,
                 "width": 40,
                 "height": 40,
@@ -85,7 +85,7 @@
               {
                 "class": "Button",
                 "name": "btnFixar",
-                "icon": "vms-fixar",
+                "icon": "pin",
                 "icon_size": 24,
                 "width": 40,
                 "height": 40,
@@ -201,7 +201,7 @@
                   {
                     "class": "Button",
                     "name": "btnFoto",
-                    "icon": "vms-foto",
+                    "icon": "camera",
                     "icon_size": 22,
                     "width": 40,
                     "height": 40,

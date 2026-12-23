@@ -3,6 +3,7 @@
 
 #[allow(unused_imports)]
 use aylis::prelude::*;
+use aylis::prelude::handles::ColorRef;
 
 // O cadastro de uma câmera DESTE aparelho (`/api/app/cameras`): a lista inteira vai de
 // uma vez, e a senha não volta para a tela (vazio = mantém a guardada).
@@ -11,7 +12,7 @@ use serde_json::{Value, json};
 
 use crate::generated::FraCamera;
 use crate::generated::principal::{Ir, navegar};
-use crate::{coluna, estado, nucleo};
+use crate::{estado, nucleo};
 
 #[derive(Default)]
 pub struct Data {
@@ -41,7 +42,7 @@ impl FraCamera {
 
     fn recado(&mut self, ui: &mut Ui, texto: &str, cor: &str) {
         self.lblErro.set_text(ui, texto);
-        self.lblErro.set_color(ui, crate::cor(cor));
+        self.lblErro.set_color(ui, ColorRef::token(cor));
     }
 
     fn gravar(&mut self, ui: &mut Ui, sender: ComponentId, lista: Vec<Value>) {
@@ -60,17 +61,6 @@ impl FraCamera {
 // Os handlers têm o nome do componente (`btnSalvar_click`).
 #[allow(non_snake_case)]
 impl FraCamera {
-    pub fn fraCamera_resize(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
-        let _ = (sender, args);
-        let largura = crate::tamanho(ui, self.form.id).0;
-        let lado = ((largura - coluna::LARGURA) / 2.0).max(0.0) + 12.0;
-        if let Some(c) = ui.control_mut(self.sbForm.id) {
-            let p = c.padding();
-            c.set_padding(Bounds::new(lado, p.top, lado, p.bottom));
-        }
-        coluna::ajustar(ui, self.form.id, &[(self.pnlTopo.id, 0.0)]);
-    }
-
     pub fn btnVoltar_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let _ = args;
         navegar(ui, sender, Ir::VoltarParaLista);

@@ -3,6 +3,7 @@
 
 #[allow(unused_imports)]
 use aylis::prelude::*;
+use aylis::prelude::handles::ColorRef;
 
 // A PTZ e a fala, num canto do vídeo.
 //
@@ -95,7 +96,7 @@ impl FraPtz {
         self.data.tentativa = 0;
         self.data.montagem += 1;
         if self.data.vel == 0 {
-            self.data.vel = estado::preferencia("ptzVel").as_i64().filter(|v| [350, 700, 1000].contains(v)).unwrap_or(1000);
+            self.data.vel = estado::preferencia(ui, "ptzVel").as_i64().filter(|v| [350, 700, 1000].contains(v)).unwrap_or(1000);
         }
         self.pintar_velocidade(ui);
         self.form.set_visible(ui, false);
@@ -344,8 +345,8 @@ impl FraPtz {
         self.btnFalar.set_checked(ui, on);
         self.btnFalar.set_text(ui, if on { "Falando" } else { "Falar" });
         // Falando: a cor da interação, a mesma da faixa na régua.
-        self.btnFalar.set_fill(ui, crate::cor(if on { "interacao" } else { "" }));
-        self.btnFalar.set_text_color(ui, crate::cor(if on { "#2E0A3F" } else { "" }));
+        self.btnFalar.set_fill(ui, ColorRef::token(if on { "interacao" } else { "" }));
+        self.btnFalar.set_text_color(ui, ColorRef::token(if on { "#2E0A3F" } else { "" }));
     }
 
     fn fala_ligar(&mut self, ui: &mut Ui) {
@@ -486,7 +487,7 @@ impl FraPtz {
             _ => return,
         };
         self.data.vel = v;
-        estado::guardar_preferencia("ptzVel", v.into());
+        estado::guardar_preferencia(ui, "ptzVel", v.into());
         self.pintar_velocidade(ui);
     }
 

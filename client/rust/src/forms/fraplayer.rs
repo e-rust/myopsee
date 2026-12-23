@@ -3,6 +3,7 @@
 
 #[allow(unused_imports)]
 use aylis::prelude::*;
+use aylis::prelude::handles::ColorRef;
 
 // A reprodução: o vídeo ocupa a tela, e as duas barras flutuam sobre ele. Ao vivo elas
 // somem sozinhas depois de alguns segundos; na gravação, só com um toque no vídeo. A
@@ -246,7 +247,7 @@ impl FraPlayer {
             fv.set_frame(None);
         }
         self.lblEstado.set_text(ui, "");
-        self.lblEstado.set_color(ui, crate::cor("text_muted"));
+        self.lblEstado.set_color(ui, ColorRef::token("text_muted"));
         self.lblHora.set_text(ui, "--:--:--");
     }
 
@@ -498,7 +499,7 @@ impl FraPlayer {
                 }
             }
             Evento::Erro(m) => {
-                self.lblEstado.set_color(ui, crate::cor("danger"));
+                self.lblEstado.set_color(ui, ColorRef::token("danger"));
                 self.lblEstado.set_text(ui, &m);
                 self.aviso(ui, &m);
             }
@@ -513,7 +514,7 @@ impl FraPlayer {
                 self.aviso(ui, &m);
             }
             Evento::Codec(m) => {
-                self.lblEstado.set_color(ui, crate::cor("text_muted"));
+                self.lblEstado.set_color(ui, ColorRef::token("text_muted"));
                 self.lblEstado.set_text(ui, &m);
             }
             Evento::Reancorado(ms) => {
@@ -762,7 +763,7 @@ impl FraPlayer {
     pub fn pintar_frente(&mut self, ui: &mut Ui, ligado: bool) {
         // "Sempre à frente" é coisa de janela: no celular não há outras por cima.
         self.btnFixar.set_visible(ui, !cfg!(any(target_os = "android", target_os = "ios")));
-        self.btnFixar.set_text_color(ui, crate::cor(if ligado { "primary" } else { "text" }));
+        self.btnFixar.set_text_color(ui, ColorRef::token(if ligado { "primary" } else { "text" }));
         self.btnFixar.set_hint(ui, if ligado { "Deixar de ficar à frente (Ctrl+T)" } else { "Sempre à frente (Ctrl+T)" });
     }
 
@@ -1094,7 +1095,7 @@ impl FraPlayer {
                 (format!("{} de vídeo, em MP4 (H.264/H.265 como gravado, com o som).", if s < 60 { format!("{s} s") } else { format!("{} min {:02} s", s / 60, s % 60) }), Some((a, b)))
             }
         };
-        self.lblExpInfo.set_color(ui, crate::cor(if ok.is_some() { "text_muted" } else { "danger" }));
+        self.lblExpInfo.set_color(ui, ColorRef::token(if ok.is_some() { "text_muted" } else { "danger" }));
         self.lblExpInfo.set_text(ui, texto);
         self.btnExpSalvar.set_enabled(ui, ok.is_some());
         ok
@@ -1136,7 +1137,7 @@ impl FraPlayer {
         self.btnExpCancelar.set_text(ui, "Cancelar");
         self.pbExportar.set_value(ui, 0.0);
         self.pbExportar.set_visible(ui, true);
-        self.lblExpInfo.set_color(ui, crate::cor("text_muted"));
+        self.lblExpInfo.set_color(ui, ColorRef::token("text_muted"));
         self.lblExpInfo.set_text(ui, "baixando o trecho...");
         let (camera, escopo, (de, ate)) = (self.data.camera.clone(), self.data.escopo.clone(), self.data.trecho);
         let raiz = self.form.id;
@@ -1171,7 +1172,7 @@ impl FraPlayer {
             Ok(n) => (format!("trecho salvo: {} ({})", aylis::core::files::file_name(&caminho), texto::bytes(n as f64)), true),
             Err(e) => (format!("não exportou: {e}"), false),
         };
-        self.lblExpInfo.set_color(ui, crate::cor(if ok { "text_muted" } else { "danger" }));
+        self.lblExpInfo.set_color(ui, ColorRef::token(if ok { "text_muted" } else { "danger" }));
         self.lblExpInfo.set_text(ui, &texto);
         toast(ui, &texto);
     }

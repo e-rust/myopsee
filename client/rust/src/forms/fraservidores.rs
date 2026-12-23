@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 use crate::generated::FraServidores;
 use crate::generated::fraservidor::rotas_de;
 use crate::generated::principal::{Ir, navegar};
-use crate::{coluna, estado, linhas};
+use crate::{estado, por_na_linha};
 
 #[derive(Default)]
 pub struct Data {
@@ -47,15 +47,6 @@ impl FraServidores {
 // Os handlers têm o nome do componente (`btnSalvar_click`).
 #[allow(non_snake_case)]
 impl FraServidores {
-    pub fn fraServidores_resize(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
-        let _ = (sender, args);
-        coluna::ajustar(ui, self.form.id, &[(self.pnlTopo.id, 0.0), (self.drLista.id, 12.0), (self.lblVazio.id, 12.0)]);
-        // O botão flutuante fica no canto da TELA, e não da coluna.
-        let (w, h) = crate::tamanho(ui, self.form.id);
-        self.btnNovo.set_left(ui, (w - 132.0 - 16.0) as f64);
-        self.btnNovo.set_top(ui, (h - 56.0 - 16.0) as f64);
-    }
-
     pub fn btnVoltar_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let _ = args;
         navegar(ui, sender, Ir::Inicio);
@@ -64,21 +55,21 @@ impl FraServidores {
     pub fn drLista_bind(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let EventArgs::Value(PropValue::Int(i)) = args else { return };
         let i = *i as usize;
-        linhas::por(ui, sender, i, "lblNome", "text", self.data.nomes.get(i).cloned().unwrap_or_default());
-        linhas::por(ui, sender, i, "lblSub", "text", self.data.subs.get(i).cloned().unwrap_or_default());
+        por_na_linha(ui, sender, i, self.lblNome.id, "text", self.data.nomes.get(i).cloned().unwrap_or_default());
+        por_na_linha(ui, sender, i, self.lblSub.id, "text", self.data.subs.get(i).cloned().unwrap_or_default());
     }
 
     /// Entrar num servidor é trocar o escopo e ir para as câmeras dele.
     pub fn crdItem_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let _ = args;
-        let Some(i) = linhas::indice(ui, self.drLista.id, sender) else { return };
+        let Some(i) = VirtualList::index_of(ui, self.drLista.id, sender) else { return };
         let Some(nome) = self.data.nomes.get(i).cloned() else { return };
         navegar(ui, sender, Ir::EntrarNoServidor(nome));
     }
 
     pub fn btnLado_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let _ = args;
-        let Some(i) = linhas::indice(ui, self.drLista.id, sender) else { return };
+        let Some(i) = VirtualList::index_of(ui, self.drLista.id, sender) else { return };
         navegar(ui, sender, Ir::EditarServidor(Some(i)));
     }
 

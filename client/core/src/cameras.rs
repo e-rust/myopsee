@@ -14,25 +14,6 @@ pub fn app_reconnect() -> Reconnect {
     Reconnect { initial_ms: 1000, max_ms: 6000, multiplier: 2.0, no_rtp_timeout_ms: 10_000 }
 }
 
-/// A pasta Documentos do usuário (onde ficam os dois JSON).
-pub fn documents_dir() -> PathBuf {
-    #[cfg(windows)]
-    {
-        use windows::Win32::UI::Shell::{FOLDERID_Documents, SHGetKnownFolderPath, KF_FLAG_DEFAULT};
-        // SAFETY: a string devolvida é liberada com CoTaskMemFree.
-        unsafe {
-            if let Ok(p) = SHGetKnownFolderPath(&FOLDERID_Documents, KF_FLAG_DEFAULT, None) {
-                let s = p.to_string().unwrap_or_default();
-                windows::Win32::System::Com::CoTaskMemFree(Some(p.0 as *const _));
-                if !s.is_empty() {
-                    return PathBuf::from(s);
-                }
-            }
-        }
-    }
-    std::env::var_os("USERPROFILE").map(|h| PathBuf::from(h).join("Documents")).unwrap_or_else(|| PathBuf::from("."))
-}
-
 pub struct CameraStore {
     path: PathBuf,
     cams: Mutex<Vec<CameraEntry>>,

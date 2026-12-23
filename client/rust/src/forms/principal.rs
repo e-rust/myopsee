@@ -289,14 +289,11 @@ impl FrmPrincipal {
     fn alternar_frente(&mut self, ui: &mut Ui) {
         let ligar = !self.form.topmost(ui);
         self.aplicar_frente(ui, ligar);
-        estado::guardar_preferencia("sempreAFrente", ligar.into());
+        estado::guardar_preferencia(ui, "sempreAFrente", ligar.into());
     }
 
     fn aplicar_frente(&mut self, ui: &mut Ui, ligar: bool) {
         self.form.set_topmost(ui, ligar);
-        // A janela só lê o `topmost` ao ser criada: com ela aberta, quem muda o nível é o
-        // comando (mudar só a propriedade pintava o botão e a janela não subia).
-        ui.window_command(self.form.id, WindowCommand::SetTopmost(ligar));
         no_frame::<FraPlayer>(ui, self.frPlayer.id, move |f, ui| f.pintar_frente(ui, ligar));
     }
 
@@ -386,7 +383,7 @@ impl FrmPrincipal {
     pub fn frmPrincipal_show(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let _ = (sender, args);
         // A janela nasce normal; se da última vez ficou fixada, volta a ficar.
-        let lembrado = estado::preferencia("sempreAFrente").as_bool() == Some(true);
+        let lembrado = estado::preferencia(ui, "sempreAFrente").as_bool() == Some(true);
         self.aplicar_frente(ui, lembrado);
         estado::recarregar();
         self.ir_inicio(ui);

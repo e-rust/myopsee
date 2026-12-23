@@ -10,7 +10,7 @@ use aylis::prelude::*;
 use serde_json::{Value, json};
 
 use crate::generated::{FraPlayer, FraPosicoes};
-use crate::linhas;
+use crate::por_na_linha;
 
 #[derive(Default)]
 pub struct Data {
@@ -64,7 +64,7 @@ impl FraPosicoes {
 
     fn pintar_armada(&mut self, ui: &mut Ui) {
         for i in 0..self.data.itens.len() {
-            if let Some(b) = linhas::peca(ui, self.drLista.id, i, "btnApagar") {
+            if let Some(b) = VirtualList::part(ui, self.drLista.id, i, self.btnApagar.id) {
                 let armada = self.data.armada == Some(i);
                 let _ = ui.set_prop(b, "text", if armada { "confirmar" } else { "apagar" });
                 let _ = ui.set_prop(b, "fill", if armada { "danger" } else { "transparent" });
@@ -89,14 +89,14 @@ impl FraPosicoes {
         if let EventArgs::Value(PropValue::Int(i)) = args {
             let i = *i as usize;
             let nome = self.data.itens.get(i).map(|x| x.1.clone()).unwrap_or_default();
-            linhas::por(ui, sender, i, "lblNome", "text", nome);
+            por_na_linha(ui, sender, i, self.lblNome.id, "text", nome);
         }
         self.pintar_armada(ui);
     }
 
     pub fn btnApagar_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let _ = args;
-        let Some(i) = linhas::indice(ui, self.drLista.id, sender) else { return };
+        let Some(i) = VirtualList::index_of(ui, self.drLista.id, sender) else { return };
         if self.data.armada == Some(i) {
             self.data.armada = None;
             self.tmrDesarmar.set_enabled(ui, false);
@@ -113,7 +113,7 @@ impl FraPosicoes {
 
     pub fn btnGuardar_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let _ = args;
-        let Some(i) = linhas::indice(ui, self.drLista.id, sender) else { return };
+        let Some(i) = VirtualList::index_of(ui, self.drLista.id, sender) else { return };
         self.mexer(ui, "gravar", Some(i));
     }
 

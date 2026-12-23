@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 
 use crate::generated::principal::{Ir, navegar};
 use crate::generated::FraInicio;
-use crate::{coluna, estado, linhas, nucleo, texto};
+use crate::{COLUNA, estado, nucleo, texto, por_na_linha};
 
 /// Uma linha da lista: o cabeçalho de uma origem, uma câmera, ou um recado.
 #[derive(Clone, Default)]
@@ -81,7 +81,7 @@ impl FraInicio {
     pub fn carregar(&mut self, ui: &mut Ui) {
         if !self.data.modo_lido {
             self.data.modo_lido = true;
-            self.data.grade = estado::preferencia("inicio_grade").as_bool().unwrap_or(false);
+            self.data.grade = estado::preferencia(ui, "inicio_grade").as_bool().unwrap_or(false);
             self.aplicar_modo(ui);
         }
         self.data.geracao += 1;
@@ -177,7 +177,7 @@ impl FraInicio {
         let g = self.data.grade;
         self.drLista.set_visible(ui, !g);
         self.drGrade.set_visible(ui, g);
-        let _ = ui.set_prop(self.btnModo.id, "icon", PropValue::from(if g { "vms-lista" } else { "vms-grade" }));
+        let _ = ui.set_prop(self.btnModo.id, "icon", PropValue::from(if g { "list" } else { "grid" }));
         let _ = ui.set_prop(self.btnModo.id, "hint", PropValue::from(if g { "Ver em lista" } else { "Ver em grade" }));
         let _ = ui.set_prop(self.tmPrevias.id, "enabled", PropValue::from(g));
         self.ajustar_grade(ui);
@@ -190,12 +190,12 @@ impl FraInicio {
     /// 16:9 mais a faixa do nome.
     fn ajustar_grade(&mut self, ui: &mut Ui) {
         // Pela coluna do form (a grade pode estar escondida, sem largura ainda): a mesma
-        // conta do `coluna::ajustar`, menos as margens de 6 de cada lado.
+        // conta do `max_width` do form, menos as margens de 6 de cada lado.
         let tela = crate::tamanho(ui, self.form.id).0;
         if tela <= 0.0 {
             return;
         }
-        let largura = tela.min(coluna::LARGURA) - 12.0;
+        let largura = tela.min(COLUNA) - 12.0;
         let colunas = ((largura / GRADE_MIN_COLUNA).floor() as i64).clamp(1, 6).max(if largura >= 320.0 { 2 } else { 1 });
         let celula = largura / colunas as f32;
         let altura = ((celula - 12.0) * 9.0 / 16.0 + GRADE_RODAPE + 12.0).round();
@@ -205,14 +205,7 @@ impl FraInicio {
 
     /// A inicial está na tela? (O timer continua com ela escondida atrás de outra tela.)
     fn a_vista(&self, ui: &Ui) -> bool {
-        let mut c = Some(self.drGrade.id);
-        while let Some(id) = c {
-            if ui.control(id).is_some_and(|cb| !cb.visible()) {
-                return false;
-            }
-            c = ui.parent(id);
-        }
-        true
+        ui.shown_rect(self.drGrade.id).is_some()
     }
 
     /// Pede a prévia das câmeras de servidor que estão à vista na grade.
@@ -307,7 +300,7 @@ impl FraInicio {
     }
 
     fn linha_de(&self, ui: &Ui, quem: ComponentId) -> Option<Linha> {
-        linhas::indice(ui, self.drLista.id, quem).and_then(|i| self.data.linhas.get(i).cloned())
+        VirtualList::index_of(ui, self.drLista.id, quem).and_then(|i| self.data.linhas.get(i).cloned())
     }
 
     /// O cabeçalho de um servidor é a porta dele; o do aparelho cadastra câmera.
@@ -324,7 +317,7 @@ impl FraInicio {
     pub fn btnModo_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let _ = (sender, args);
         self.data.grade = !self.data.grade;
-        estado::guardar_preferencia("inicio_grade", Value::Bool(self.data.grade));
+        estado::guardar_preferencia(ui, "inicio_grade", Value::Bool(self.data.grade));
         self.aplicar_modo(ui);
     }
 
@@ -354,7 +347,6 @@ impl FraInicio {
 impl FraInicio {
     pub fn fraInicio_resize(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
         let _ = (sender, args);
-        coluna::ajustar(ui, self.form.id, &[(self.pnlTopo.id, 0.0), (self.drLista.id, 12.0), (self.drGrade.id, 6.0)]);
         self.ajustar_grade(ui);
     }
 
@@ -375,28 +367,24 @@ impl FraInicio {
         let i = *i as usize;
         let Some(l) = self.data.linhas.get(i).cloned() else { return };
         let lista = sender;
-        let mut por = |nome: &str, prop: &str, valor: PropValue| {
-            if let Some(id) = linhas::peca(ui, lista, i, nome) {
-                let _ = ui.set_prop(id, prop, valor);
-            }
-        };
-        por("pnlSecao", "visible", (l.tipo == "secao").into());
-        por("crdItem", "visible", (l.tipo == "camera").into());
-        por("lblVazio", "visible", (l.tipo == "vazio" || l.tipo == "erro").into());
-        por("lblVazio", "color", (if l.tipo == "erro" { "danger" } else { "text_muted" }).into());
-        por("icoSecao", "icon", (if l.servidor { "vms-serv" } else { "vms-aparelho" }).into());
-        por("btnSecao", "icon", (if l.servidor { "vms-dir" } else { "vms-mais" }).into());
-        por("btnSecao", "hint", (if l.servidor { format!("Abrir {}", l.titulo) } else { "Cadastrar câmera".into() }).into());
-        por("layPinEstado", "visible", l.sabe.into());
-        por("pinEstado", "fill", (if l.viva { "ok" } else { "border" }).into());
-        por("pinEstado", "stroke", (if l.viva { "#7EE2A82E" } else { "#8B919424" }).into());
+        let mut por = |peca: ComponentId, prop: &str, valor: PropValue| por_na_linha(ui, lista, i, peca, prop, valor);
+        por(self.pnlSecao.id, "visible", (l.tipo == "secao").into());
+        por(self.crdItem.id, "visible", (l.tipo == "camera").into());
+        por(self.lblVazio.id, "visible", (l.tipo == "vazio" || l.tipo == "erro").into());
+        por(self.lblVazio.id, "color", (if l.tipo == "erro" { "danger" } else { "text_muted" }).into());
+        por(self.icoSecao.id, "icon", (if l.servidor { "vms-serv" } else { "vms-aparelho" }).into());
+        por(self.btnSecao.id, "icon", (if l.servidor { "chevron-right" } else { "plus" }).into());
+        por(self.btnSecao.id, "hint", (if l.servidor { format!("Abrir {}", l.titulo) } else { "Cadastrar câmera".into() }).into());
+        por(self.layPinEstado.id, "visible", l.sabe.into());
+        por(self.pinEstado.id, "fill", (if l.viva { "ok" } else { "border" }).into());
+        por(self.pinEstado.id, "stroke", (if l.viva { "#7EE2A82E" } else { "#8B919424" }).into());
         // Câmera de servidor tem histórico; a do aparelho, o editar.
-        por("btnLado", "text", (if l.servidor { "histórico" } else { "editar" }).into());
-        por("lblSecao", "text", l.titulo.clone().into());
-        por("lblConta", "text", l.conta.clone().into());
-        por("lblNome", "text", l.titulo.clone().into());
-        por("lblSub", "text", l.sub.clone().into());
-        por("lblVazio", "text", l.sub.clone().into());
+        por(self.btnLado.id, "text", (if l.servidor { "histórico" } else { "editar" }).into());
+        por(self.lblSecao.id, "text", l.titulo.clone().into());
+        por(self.lblConta.id, "text", l.conta.clone().into());
+        por(self.lblNome.id, "text", l.titulo.clone().into());
+        por(self.lblSub.id, "text", l.sub.clone().into());
+        por(self.lblVazio.id, "text", l.sub.clone().into());
     }
 
     pub fn pnlSecao_click(&mut self, ui: &mut Ui, sender: ComponentId, args: &EventArgs) {
