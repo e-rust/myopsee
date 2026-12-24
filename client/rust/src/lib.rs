@@ -325,6 +325,7 @@ pub mod motor {
     use aylis::media::{AudioPlayer, AudioSource};
     use aylis::prelude::Image;
     use crate::decod::{self, Decodificador, Falha};
+    use vms_core::emenda::Emenda;
     use vms_core::media::{AudioCodec, VideoCodec};
     use vms_core::vms::{Header, VmsReader};
 
@@ -668,6 +669,8 @@ pub mod motor {
         let ao_vivo = ms_inicial.is_none();
         let mut header: Option<Header> = None;
         let mut dec: Option<Box<dyn Decodificador>> = None;
+        // Quadro que falta não deixa a tela cinza: os seguintes se apoiam na última imagem.
+        let mut emenda: Option<Emenda> = None;
         let mut rec = Recuperacao::nova();
         let mut sem_quadro = 0u32;
         let mut esperando_chave = true;
@@ -730,6 +733,7 @@ pub mod motor {
                                     None
                                 }
                             };
+                            emenda = Some(Emenda::nova(h.video.codec, &h.video.extradata));
                             esperando_chave = true;
                             rec = Recuperacao::nova();
                             sem_quadro = 0;
@@ -823,7 +827,11 @@ pub mod motor {
                 if !d.software() {
                     gop.push(s.clone());
                 }
-                let falha = match d.alimentar(&s.dados, s.wall_ms) {
+                let dados = match emenda.as_mut() {
+                    Some(e) => e.passar(&s.dados),
+                    None => std::borrow::Cow::Borrowed(s.dados.as_slice()),
+                };
+                let falha = match d.alimentar(&dados, s.wall_ms) {
                     Ok(Some(q)) => {
                         sem_quadro = 0;
                         Ok(q)

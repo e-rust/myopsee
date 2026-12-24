@@ -15,6 +15,7 @@ pub mod clock;
 pub mod crc32;
 pub mod depk;
 pub mod dvrip;
+pub mod emenda;
 pub mod error;
 #[cfg(feature = "ffmpeg")]
 pub mod ffmpeg;

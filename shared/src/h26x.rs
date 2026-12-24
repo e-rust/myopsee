@@ -102,36 +102,36 @@ pub fn unescape_rbsp(nal: &[u8]) -> Vec<u8> {
     out
 }
 
-struct Bits<'a> {
+pub(crate) struct Bits<'a> {
     b: &'a [u8],
-    pos: usize,
+    pub(crate) pos: usize,
 }
 
 impl<'a> Bits<'a> {
-    fn new(b: &'a [u8]) -> Self {
+    pub(crate) fn new(b: &'a [u8]) -> Self {
         Self { b, pos: 0 }
     }
-    fn bit(&mut self) -> Option<u32> {
+    pub(crate) fn bit(&mut self) -> Option<u32> {
         let byte = *self.b.get(self.pos / 8)?;
         let v = (byte >> (7 - (self.pos % 8))) & 1;
         self.pos += 1;
         Some(v as u32)
     }
-    fn bits(&mut self, n: u32) -> Option<u32> {
+    pub(crate) fn bits(&mut self, n: u32) -> Option<u32> {
         let mut v = 0;
         for _ in 0..n {
             v = (v << 1) | self.bit()?;
         }
         Some(v)
     }
-    fn skip(&mut self, n: usize) -> Option<()> {
+    pub(crate) fn skip(&mut self, n: usize) -> Option<()> {
         if self.pos + n > self.b.len() * 8 {
             return None;
         }
         self.pos += n;
         Some(())
     }
-    fn ue(&mut self) -> Option<u32> {
+    pub(crate) fn ue(&mut self) -> Option<u32> {
         let mut zeros = 0;
         while self.bit()? == 0 {
             zeros += 1;
@@ -224,7 +224,26 @@ fn h264_sps_dims(nal: &[u8]) -> Option<(u16, u16)> {
     Some((w.min(u16::MAX as u32) as u16, h.min(u16::MAX as u32) as u16))
 }
 
+/// O que o cabeçalho de um slice H.265 precisa do SPS.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct SpsPoc {
+    pub planos_separados: bool,
+    pub poc_bits: u32,
+    /// Quadros fora da ordem de exibição (B de verdade).
+    pub reordena: bool,
+    /// Bits do endereço de um slice que não é o primeiro do quadro.
+    pub endereco_bits: u32,
+}
+
 fn h265_sps_dims(nal: &[u8]) -> Option<(u16, u16)> {
+    h265_sps(nal).map(|x| x.0)
+}
+
+pub(crate) fn h265_sps_poc(nal: &[u8]) -> Option<SpsPoc> {
+    h265_sps(nal)?.1
+}
+
+fn h265_sps(nal: &[u8]) -> Option<((u16, u16), Option<SpsPoc>)> {
     let rbsp = unescape_rbsp(nal.get(2..)?);
     let mut r = Bits::new(&rbsp);
     r.bits(4)?; // vps id
@@ -253,9 +272,7 @@ fn h265_sps_dims(nal: &[u8]) -> Option<(u16, u16)> {
     }
     r.ue()?; // sps id
     let chroma = r.ue()?;
-    if chroma == 3 {
-        r.bit()?;
-    }
+    let planos_separados = chroma == 3 && r.bit()? == 1;
     let w = r.ue()?;
     let h = r.ue()?;
     let (sub_w, sub_h) = match chroma {
@@ -263,13 +280,32 @@ fn h265_sps_dims(nal: &[u8]) -> Option<(u16, u16)> {
         2 => (2, 1),
         _ => (1, 1),
     };
+    let (cw, ch) = (w, h);
     let (mut w, mut h) = (w, h);
     if r.bit()? == 1 {
         let (l, rr, t, b) = (r.ue()?, r.ue()?, r.ue()?, r.ue()?);
         w = w.checked_sub((l + rr) * sub_w)?;
         h = h.checked_sub((t + b) * sub_h)?;
     }
-    Some((w.min(u16::MAX as u32) as u16, h.min(u16::MAX as u32) as u16))
+    let poc = (|| {
+        r.ue()?; // bit depth
+        r.ue()?;
+        let poc_bits = r.ue()? + 4;
+        let todas = r.bit()? == 1;
+        let mut reordena = false;
+        for _ in if todas { 0 } else { max_sub }..=max_sub {
+            r.ue()?;
+            reordena |= r.ue()? > 0;
+            r.ue()?;
+        }
+        let ctb = r.ue()? + 3 + r.ue()?;
+        if poc_bits > 16 || !(3..=6).contains(&ctb) {
+            return None;
+        }
+        let ctbs = cw.div_ceil(1 << ctb).checked_mul(ch.div_ceil(1 << ctb))?.max(1);
+        Some(SpsPoc { planos_separados, poc_bits, reordena, endereco_bits: 32 - (ctbs - 1).leading_zeros() })
+    })();
+    Some(((w.min(u16::MAX as u32) as u16, h.min(u16::MAX as u32) as u16), poc))
 }
 
 /// A resolução pelo SPS que estiver no buffer Annex-B.
